@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiera Collection | Designer perfume, priced to move</title>
+<meta name="description" content="Designer and niche perfume from Kiera's personal collection. Full bottles $75, sets of four $125.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Kiera <i>Collection</i></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#shop">Shop</a>
+      <a href="#shop" data-filter="set">Sets</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <button class="cart-btn" aria-label="Open bag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span>Bag</span><b class="count num">0</b>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <p class="eyebrow">From my shelf to yours</p>
+        <h1>Designer perfume, <i>priced to move</i></h1>
+        <p class="lead">My collection outgrew the shelf. Creed, Dior, Parfums de Marly, Bond No. 9, Louis Vuitton and more, most still sealed in the box.</p>
+        <div class="cta"><a href="#shop" class="btn btn-main">Shop the collection</a><a href="#shop" class="btn btn-quiet" data-filter="set">See the sets</a></div>
+        <dl class="prices">
+          <div><dt>Full bottles</dt><dd class="num" id="p-bottle">$75</dd></div>
+          <div><dt>Sets of four</dt><dd class="num" id="p-set">$125</dd></div>
+          <div><dt>On the shelf</dt><dd class="num" id="p-count">0</dd></div>
+        </dl>
+      </div>
+      <div class="shelf" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="shop" id="shop">
+    <div class="wrap">
+      <div class="shop-head">
+        <h2>The collection</h2>
+        <p class="muted" id="result-count"></p>
+      </div>
+      <div class="tools">
+        <div class="chips" role="tablist">
+          <button data-f="all" class="on">All</button>
+          <button data-f="her">For her</button>
+          <button data-f="him">For him</button>
+          <button data-f="unisex">Unisex</button>
+          <button data-f="set">Sets</button>
+        </div>
+        <div class="tools-right">
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input type="search" placeholder="Search" aria-label="Search perfumes"></label>
+          <select aria-label="Sort">
+            <option value="featured">Featured</option>
+            <option value="brand">Brand A–Z</option>
+            <option value="low">Price, low to high</option>
+            <option value="high">Price, high to low</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="empty muted" hidden>Nothing matches that search. Try a brand name, like Dior or Creed</p>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2>How ordering works</h2>
+      <ol class="steps">
+        <li><b>Pick your bottles</b><p>Add what you like to your bag. Mix bottles and sets however you want.</p></li>
+        <li><b>Send your order</b><p>Checkout sends me your list and contact details. No payment is taken on the site.</p></li>
+        <li><b>Confirm and pay</b><p>I message you to confirm the bottles, the total and pickup or delivery, then you pay.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <h2>Questions</h2>
+      <div>
+        <details open><summary>Where do these come from</summary><p>They're from my personal collection. I bought more than I could ever wear, so I'm letting them go at a fraction of the store price.</p></details>
+        <details><summary>Are the bottles new</summary><p>Most are sealed in the box. A few have been opened or tested. Ask about any bottle and I'll send photos before you pay.</p></details>
+        <details><summary>How do I get my order</summary><p>Pickup or delivery, whichever works for you. We'll sort out the details when I confirm your order.</p></details>
+        <details><summary>Can I hold a bottle</summary><p>Send your order and mention it in the note. I'll keep it for you while we arrange payment.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand">Kiera <i>Collection</i></span>
+    <ul class="contact" id="contact"></ul>
+    <p class="muted">Brand names are used only to describe each bottle. Kiera Collection isn't affiliated with any fragrance house.</p>
+  </div>
+</footer>
+
+<!-- Product detail -->
+<dialog class="pd" id="pd">
+  <button class="x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <div class="pd-art"></div>
+  <div class="pd-body">
+    <p class="pd-brand muted"></p>
+    <h3 class="pd-name"></h3>
+    <dl class="pd-facts"></dl>
+    <div class="pd-buy"><span class="pd-price num"></span><button class="btn btn-main pd-add">Add to bag</button></div>
+  </div>
+</dialog>
+
+<!-- Bag and checkout -->
+<aside class="bag" id="bag" aria-label="Your bag" aria-hidden="true">
+  <div class="bag-head">
+    <h3>Your bag</h3>
+    <button class="x" aria-label="Close bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="bag-list"></div>
+  <form class="checkout" hidden>
+    <h4>Your details</h4>
+    <label>Name<input name="Name" required autocomplete="name"></label>
+    <label>Phone or Instagram<input name="Contact" required placeholder="So I can confirm your order"></label>
+    <label>Email<input name="Email" type="email" autocomplete="email"></label>
+    <fieldset><legend>Pickup or delivery</legend>
+      <label class="radio"><input type="radio" name="Delivery" value="Pickup" checked> Pickup</label>
+      <label class="radio"><input type="radio" name="Delivery" value="Delivery"> Delivery</label>
+    </fieldset>
+    <label class="addr" hidden>Delivery address<textarea name="Address" rows="2"></textarea></label>
+    <label>Note<textarea name="Note" rows="2" placeholder="Questions, photos you'd like to see, holds"></textarea></label>
+  </form>
+  <div class="bag-foot">
+    <div class="total"><span>Total</span><b class="num">$0</b></div>
+    <button class="btn btn-main go">Checkout</button>
+    <button class="btn btn-quiet back" hidden>Back to bag</button>
+  </div>
+  <div class="done" hidden>
+    <h3>Order ready to send</h3>
+    <p class="muted">Send it to Kiera and she'll message you to confirm.</p>
+    <pre class="order-text"></pre>
+    <div class="done-actions"></div>
+  </div>
+</aside>
+<div class="scrim" hidden></div>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script src="products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
