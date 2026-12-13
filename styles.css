@@ -142,6 +142,18 @@ footer .muted{color:#a8999a;font-size:13px;flex-basis:100%}
 .line .thumb{width:64px;height:64px;border-radius:var(--r-sm);display:grid;place-items:center}
 .line .thumb svg{width:60%}
 .line .thumb.set svg{width:90%}
+/* product photos: white studio backgrounds melt into the tinted panels */
+.photo{mix-blend-mode:multiply;object-fit:contain;height:auto}
+.art>.photo{width:72%;max-height:88%}
+.pd-art>.photo{width:64%;max-height:480px}
+.line .thumb>.photo{width:82%;max-height:90%}
+.shelf .photo{position:relative;z-index:1;flex:1 1 0;min-width:0;max-width:24%;margin:0 -2% -3%}
+.shelf .photo.big{max-width:32%;flex-grow:1.4}
+.set-photos{display:grid;width:88%;gap:2%;align-items:end}
+.set-photos.n4{grid-template-columns:repeat(4,1fr)}
+.set-photos.n2{grid-template-columns:repeat(2,1fr);width:62%}
+.set-photos.n1{grid-template-columns:1fr;width:62%}
+.set-photos .photo{width:100%}
 .line small{display:block;color:var(--ink-3);font-size:12px}
 .line b{font-weight:500;font-size:15px}
 .qty{display:flex;align-items:center;gap:4px;margin-top:6px}

@@ -55,13 +55,20 @@ function setSVG(p) {
     ${minis.map(({ g, i }) => `<g transform="translate(${20 + i * 42} 14) scale(.42)">${g.body}</g>`).join('')}
   </svg>`;
 }
-const art = p => p.type === 'set' ? setSVG(p) : bottleSVG(p);
+const photo = (f, alt, cls = '') => `<img class="photo ${cls}" src="images/${f}.jpg" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+function setPhotos(p) {
+  const n = p.imgs.length;
+  return `<div class="set-photos n${n}">${p.imgs.map(f => photo(f, p.brand + ' ' + p.name)).join('')}</div>`;
+}
+const art = p => p.type === 'set'
+  ? (p.imgs?.length ? setPhotos(p) : setSVG(p))
+  : (p.img ? photo(p.img, p.brand + ' ' + p.name) : bottleSVG(p));
 const lookColor = p => p.type === 'set' ? p.items[0] : p.look[0];
 
 /* ---------- hero shelf + prices ---------- */
 const pick = names => names.map(n => P.find(p => p.name === n)).filter(Boolean);
 $('.shelf').innerHTML = pick(['Delina', 'Aventus', 'Greenwich Village', "J'adore Eau de Parfum", 'Baccarat Rouge 540 Extrait'])
-  .map((p, i) => bottleSVG(p, i === 2 ? 'big' : '')).join('');
+  .map((p, i) => p.img ? photo(p.img, p.brand + ' ' + p.name, i === 2 ? 'big' : '') : bottleSVG(p, i === 2 ? 'big' : '')).join('');
 const singles = P.filter(p => p.type === 'single'), sets = P.filter(p => p.type === 'set');
 const mode = arr => { const c = {}; arr.forEach(p => c[p.price] = (c[p.price] || 0) + 1); return +Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; };
 $('#p-bottle').textContent = money(mode(singles));
