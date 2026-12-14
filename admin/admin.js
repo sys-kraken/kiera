@@ -132,7 +132,7 @@ const orderRef = o => o.id.slice(0, 8).toUpperCase();
 const phoneOf = s => { const d = String(s || '').replace(/[^\d+]/g, ''); return d.replace(/\D/g, '').length >= 7 ? d : null; };
 // Orders from before the delivery fee have neither field: no fee line for those
 const isPickup = o => o.fulfilment === 'pickup';
-const feeLine = o => isPickup(o) ? ['Pickup', 'Free'] : +o.delivery_fee > 0 ? ['Delivery fee', money(o.delivery_fee)] : null;
+const feeLine = o => isPickup(o) ? ['Pickup', 'Free'] : +o.delivery_fee > 0 ? ['Delivery fee (8%)', money(o.delivery_fee)] : null;
 const contactLinks = o => {
   const ph = phoneOf(o.contact), ig = /^@?[a-z0-9._]{2,30}$/i.test(o.contact.trim()) && !ph ? o.contact.trim().replace(/^@/, '') : null;
   const out = [];

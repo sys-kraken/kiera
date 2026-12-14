@@ -6,7 +6,7 @@ const P = window.PRODUCTS.map((p, i) => ({ id: 'p' + i, type: 'bottle', name: 'A
 const byId = Object.fromEntries(P.map(p => [p.id, p]));
 const $ = (s, el = document) => el.querySelector(s);
 const money = n => CUR + (+n).toLocaleString('en-US', Number.isInteger(+n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const FEE = 8; // flat delivery fee per order, also set in the database (price_order)
+const FEE_RATE = 0.08; // delivery fee, also set in the database (price_order)
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const imgSrc = img => /^https?:\/\//.test(img) ? img : `images/${encodeURI(img)}.jpg`;
 const named = p => p.type === 'set' || !!p.img;
@@ -19,7 +19,7 @@ try { cart = JSON.parse(localStorage.getItem(BAG_KEY) || '{}'); } catch {}
 for (const k in cart) if (!byId[cart[k]?.id] || byId[cart[k].id].stock === 0) delete cart[k];
 const save = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(cart)); } catch {} };
 const subtotal = () => Object.values(cart).reduce((a, l) => a + byId[l.id].price * l.q, 0);
-const fee = () => subtotal() > 0 ? FEE : 0;
+const fee = () => Math.round(subtotal() * FEE_RATE * 100) / 100;
 const total = () => subtotal() + fee();
 const qtyOf = id => Object.values(cart).filter(l => l.id === id).reduce((a, l) => a + l.q, 0);
 
@@ -103,7 +103,7 @@ form.addEventListener('submit', async e => {
   };
   R.text = [`Order for ${SHOP_NAME}`, R.ref ? `Order #${R.ref}` : null, R.date, '',
     ...R.lines.map(l => `${l.qty} × ${l.brand} ${l.name} (${l.size}) ${money(l.price * l.qty)}`), '',
-    `Subtotal: ${money(R.subtotal)}`, `Delivery fee: ${money(R.fee)}`, `Total: ${money(R.total)}`, '',
+    `Subtotal: ${money(R.subtotal)}`, `Delivery fee (8%): ${money(R.fee)}`, `Total: ${money(R.total)}`, '',
     `Name: ${R.name}`, `Email: ${R.email}`, `Phone: ${R.phone}`,
     `Deliver to: ${R.address}, ${R.cityLine}`, R.note ? `Note: ${R.note}` : null].filter(x => x != null).join('\n');
   showReceipt();
@@ -186,7 +186,7 @@ async function downloadPDF() {
 
   // totals
   y += 22; doc.setFontSize(11); color(MUTED); doc.text('Subtotal', cPrice - 40, y); color(INK); doc.text(money(R.subtotal), R_ - 10, y, { align: 'right' });
-  y += 18; color(MUTED); doc.text('Delivery fee', cPrice - 40, y); color(INK); doc.text(money(R.fee), R_ - 10, y, { align: 'right' });
+  y += 18; color(MUTED); doc.text('Delivery fee (8%)', cPrice - 40, y); color(INK); doc.text(money(R.fee), R_ - 10, y, { align: 'right' });
   y += 12; doc.setDrawColor(...INK); doc.setLineWidth(.8); doc.line(cPrice - 40, y, R_, y);
   y += 22; doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text('Total paid', cPrice - 40, y); doc.text(money(R.total), R_ - 10, y, { align: 'right' });
   y += 36;
