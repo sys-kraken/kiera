@@ -34,14 +34,14 @@ window.PRODUCTS = [
   { brand: 'Bond No. 9', name: 'New York Nights', size: '3.3 oz / 100 ml', price: B, img: 'new-york-nights' },
   { brand: 'Bond No. 9', name: 'TriBeCa', size: '3.3 oz / 100 ml', price: B, img: 'tribeca' },
 
-  // ---- Sets
-  { type: 'set', brand: 'Dior', name: "Women's set of 4", size: MINI4, price: S },
-  { type: 'set', brand: 'Maison Francis Kurkdjian', name: 'Unisex set of 4', size: MINI4, price: S },
-  { type: 'set', brand: 'Valentino', name: 'Unisex set of 4', size: MINI4, price: S },
-  { type: 'set', brand: 'Louis Vuitton', name: 'Set of 4', size: MINI4, price: S },
-  { type: 'set', brand: 'Louis Vuitton', name: 'Unisex set of 4', size: MINI4, price: S },
-  { type: 'set', brand: 'Chanel', name: "Women's set", size: 'Gift set', price: S },
-  { type: 'set', brand: 'Chanel', name: 'Unisex set', size: 'Gift set', price: S },
-  { type: 'set', brand: 'Le Labo', name: 'Unisex set', size: 'Gift set', price: S },
-  { type: 'set', brand: 'Creed', name: "Men's set of 4", size: MINI4, price: S },
+  // ---- Sets: hidden until Kiera confirms what is inside each one. Remove the // to show a set again.
+  // { type: 'set', brand: 'Dior', name: "Women's set of 4", size: MINI4, price: S },
+  // { type: 'set', brand: 'Maison Francis Kurkdjian', name: 'Unisex set of 4', size: MINI4, price: S },
+  // { type: 'set', brand: 'Valentino', name: 'Unisex set of 4', size: MINI4, price: S },
+  // { type: 'set', brand: 'Louis Vuitton', name: 'Set of 4', size: MINI4, price: S },
+  // { type: 'set', brand: 'Louis Vuitton', name: 'Unisex set of 4', size: MINI4, price: S },
+  // { type: 'set', brand: 'Chanel', name: "Women's set", size: 'Gift set', price: S },
+  // { type: 'set', brand: 'Chanel', name: 'Unisex set', size: 'Gift set', price: S },
+  // { type: 'set', brand: 'Le Labo', name: 'Unisex set', size: 'Gift set', price: S },
+  // { type: 'set', brand: 'Creed', name: "Men's set of 4", size: MINI4, price: S },
 ];

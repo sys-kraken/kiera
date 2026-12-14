@@ -62,7 +62,11 @@ $('.shelf').innerHTML = ['delina-exclusif', 'bleu-de-chanel-edp', 'br540-edp', '
 const bottles = P.filter(p => !isSet(p)), sets = P.filter(isSet);
 const mode = arr => { const c = {}; arr.forEach(p => c[p.price] = (c[p.price] || 0) + 1); return +Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; };
 $('#p-bottle').textContent = money(mode(bottles));
-$('#p-set').textContent = money(mode(sets));
+if (sets.length) $('#p-set').textContent = money(mode(sets));
+else { // no sets listed right now: hide every link, filter and price that points to them
+  document.querySelectorAll('[data-filter="set"], [data-f="set"]').forEach(el => el.remove());
+  $('#p-set').parentElement.remove();
+}
 $('#p-count').textContent = new Set(P.map(p => p.brand)).size;
 
 /* ---------- catalog ---------- */
