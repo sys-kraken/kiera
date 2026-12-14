@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kiera Collection | Designer perfume, priced to move</title>
-<meta name="description" content="Designer and niche perfume from Kiera's personal collection. Full bottles $75, sets of four $125.">
+<title>Divine Essentials | Designer perfume, priced to move</title>
+<meta name="description" content="Divine Essentials: designer and niche perfume, delivered. Full bottles $75, sets $125.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<p class="announce">Delivery only. I no longer do pickups. <a href="#delivered">Read more</a></p>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#">Kiera <i>Collection</i></a>
+    <a class="brand" href="#">Divine Essentials</a>
     <nav class="nav" aria-label="Main">
       <a href="#shop">Shop</a>
       <a href="#shop" data-filter="set">Sets</a>
       <a href="#how">How it works</a>
+      <a href="#reviews">Reviews</a>
       <a href="#faq">Questions</a>
     </nav>
     <button class="cart-btn" aria-label="Open bag">
@@ -32,12 +34,12 @@
       <div class="hero-text">
         <p class="eyebrow">From my shelf to yours</p>
         <h1>Designer perfume, <i>priced to move</i></h1>
-        <p class="lead">My collection outgrew the shelf. Creed, Dior, Parfums de Marly, Bond No. 9, Louis Vuitton and more, most still sealed in the box.</p>
+        <p class="lead">Baccarat Rouge 540, Bleu de Chanel, Delina Exclusif, Louis Vuitton, Bond No. 9 and more. Pick your bottle and I'll confirm it's in stock.</p>
         <div class="cta"><a href="#shop" class="btn btn-main">Shop the collection</a><a href="#shop" class="btn btn-quiet" data-filter="set">See the sets</a></div>
         <dl class="prices">
           <div><dt>Full bottles</dt><dd class="num" id="p-bottle">$75</dd></div>
-          <div><dt>Sets of four</dt><dd class="num" id="p-set">$125</dd></div>
-          <div><dt>On the shelf</dt><dd class="num" id="p-count">0</dd></div>
+          <div><dt>Sets</dt><dd class="num" id="p-set">$125</dd></div>
+          <div><dt>Brands</dt><dd class="num" id="p-count">0</dd></div>
         </dl>
       </div>
       <div class="shelf" aria-hidden="true"></div>
@@ -53,13 +55,11 @@
       <div class="tools">
         <div class="chips" role="tablist">
           <button data-f="all" class="on">All</button>
-          <button data-f="her">For her</button>
-          <button data-f="him">For him</button>
-          <button data-f="unisex">Unisex</button>
+          <button data-f="bottle">Full bottles</button>
           <button data-f="set">Sets</button>
         </div>
         <div class="tools-right">
-          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input type="search" placeholder="Search" aria-label="Search perfumes"></label>
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input type="search" placeholder="Search perfume" aria-label="Search perfume"></label>
           <select aria-label="Sort">
             <option value="featured">Featured</option>
             <option value="brand">Brand A–Z</option>
@@ -69,7 +69,18 @@
         </div>
       </div>
       <div class="grid" id="grid"></div>
-      <p class="empty muted" hidden>Nothing matches that search. Try a brand name, like Dior or Creed</p>
+      <p class="empty muted" hidden>Nothing matches that search. Try a name, like Chanel or Delina</p>
+    </div>
+  </section>
+
+  <section class="delivered" id="delivered">
+    <div class="wrap">
+      <div class="delivered-text">
+        <p class="eyebrow">Delivery only</p>
+        <h2>No more pickups, <i>straight to your door</i></h2>
+        <p class="lead">I no longer do pickups. Every order is delivered now. Add your address at checkout and I'll confirm the details with you before it ships.</p>
+      </div>
+      <div class="gallery" id="gallery" hidden></div>
     </div>
   </section>
 
@@ -77,10 +88,49 @@
     <div class="wrap">
       <h2>How ordering works</h2>
       <ol class="steps">
-        <li><b>Pick your bottles</b><p>Add what you like to your bag. Mix bottles and sets however you want.</p></li>
-        <li><b>Send your order</b><p>Checkout sends me your list and contact details. No payment is taken on the site.</p></li>
-        <li><b>Confirm and pay</b><p>I message you to confirm the bottles, the total and pickup or delivery, then you pay.</p></li>
+        <li><b>Pick your perfume</b><p>Choose a bottle or a set and add it to your bag. Mix bottles and sets however you want.</p></li>
+        <li><b>Send your order</b><p>Checkout sends me your list, contact details and delivery address. No payment is taken on the site.</p></li>
+        <li><b>Confirm and pay</b><p>I message you to confirm the bottles, the total and delivery, then you pay.</p></li>
       </ol>
+      <div class="policies" id="policies">
+        <div><h3>If something is out of stock</h3><p>I'll contact you to let you know. We can swap it for another bottle, or I'll refund you for it.</p></div>
+        <div><h3>Damaged, broken or lost</h3><p>Report it within 24 hours of the time tracking shows your order delivered. If there's no report within those 24 hours, there's no refund.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews" id="reviews">
+    <div class="wrap">
+      <div class="shop-head">
+        <h2>Reviews</h2>
+        <p class="muted" id="review-summary"></p>
+      </div>
+      <div class="reviews-grid">
+        <div class="review-list" id="review-list"></div>
+        <form class="review-form" id="review-form">
+          <h3>Leave a review</h3>
+          <p class="muted">Bought from me? I'd love to hear how it went. I read every review before it goes up.</p>
+          <fieldset class="stars" aria-label="Rating">
+            <legend>Rating</legend>
+            <div class="star-row">
+              <input type="radio" name="Rating" id="r5" value="5" required><label for="r5" title="5 stars">★</label>
+              <input type="radio" name="Rating" id="r4" value="4"><label for="r4" title="4 stars">★</label>
+              <input type="radio" name="Rating" id="r3" value="3"><label for="r3" title="3 stars">★</label>
+              <input type="radio" name="Rating" id="r2" value="2"><label for="r2" title="2 stars">★</label>
+              <input type="radio" name="Rating" id="r1" value="1"><label for="r1" title="1 star">★</label>
+            </div>
+          </fieldset>
+          <label>Your name<input name="Name" required autocomplete="name" placeholder="First name is fine"></label>
+          <label>What you bought<select name="Bought" id="review-product"><option value="">Choose a bottle (optional)</option></select></label>
+          <label>Your review<textarea name="Review" rows="4" required placeholder="How was the scent, the bottle, the delivery?"></textarea></label>
+          <button class="btn btn-main">Send review</button>
+          <div class="review-sent" hidden>
+            <p><b>Thank you!</b> Send this to Kiera and it will go up once she's read it.</p>
+            <pre class="order-text review-text"></pre>
+            <div class="done-actions review-actions"></div>
+          </div>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -90,7 +140,9 @@
       <div>
         <details open><summary>Where do these come from</summary><p>They're from my personal collection. I bought more than I could ever wear, so I'm letting them go at a fraction of the store price.</p></details>
         <details><summary>Are the bottles new</summary><p>Most are sealed in the box. A few have been opened or tested. Ask about any bottle and I'll send photos before you pay.</p></details>
-        <details><summary>How do I get my order</summary><p>Pickup or delivery, whichever works for you. We'll sort out the details when I confirm your order.</p></details>
+        <details><summary>How do I get my order</summary><p>Delivery only. I no longer do pickups. Add your address at checkout and we'll sort out the details when I confirm your order.</p></details>
+        <details><summary>What if a bottle is out of stock</summary><p>I'll contact you to let you know. We can switch it for something else, or I'll refund you for it.</p></details>
+        <details><summary>What if my order arrives damaged or gets lost</summary><p>Report it within 24 hours of the time tracking shows it delivered. If nothing is reported within those 24 hours, there's no refund.</p></details>
         <details><summary>Can I hold a bottle</summary><p>Send your order and mention it in the note. I'll keep it for you while we arrange payment.</p></details>
       </div>
     </div>
@@ -99,9 +151,9 @@
 
 <footer>
   <div class="wrap">
-    <span class="brand">Kiera <i>Collection</i></span>
+    <span class="brand">Divine Essentials</span>
     <ul class="contact" id="contact"></ul>
-    <p class="muted">Brand names are used only to describe each bottle. Kiera Collection isn't affiliated with any fragrance house.</p>
+    <p class="muted">Brand names are used only to describe each bottle. Divine Essentials isn't affiliated with any fragrance house.</p>
   </div>
 </footer>
 
@@ -113,7 +165,10 @@
     <p class="pd-brand muted"></p>
     <h3 class="pd-name"></h3>
     <dl class="pd-facts"></dl>
-    <div class="pd-buy"><span class="pd-price num"></span><button class="btn btn-main pd-add">Add to bag</button></div>
+    <form class="pd-scent">
+      <label><span class="pd-scent-label">Which scent?</span><input name="scent" autocomplete="off"></label>
+      <div class="pd-buy"><span class="pd-price num"></span><button class="btn btn-main pd-add">Add to bag</button></div>
+    </form>
   </div>
 </dialog>
 
@@ -129,12 +184,14 @@
     <label>Name<input name="Name" required autocomplete="name"></label>
     <label>Phone or Instagram<input name="Contact" required placeholder="So I can confirm your order"></label>
     <label>Email<input name="Email" type="email" autocomplete="email"></label>
-    <fieldset><legend>Pickup or delivery</legend>
-      <label class="radio"><input type="radio" name="Delivery" value="Pickup" checked> Pickup</label>
-      <label class="radio"><input type="radio" name="Delivery" value="Delivery"> Delivery</label>
-    </fieldset>
-    <label class="addr" hidden>Delivery address<textarea name="Address" rows="2"></textarea></label>
+    <label>Delivery address<textarea name="Address" rows="2" required autocomplete="street-address" placeholder="Street, city, ZIP"></textarea></label>
+    <p class="form-note">Delivery only. Pickups are no longer available.</p>
     <label>Note<textarea name="Note" rows="2" placeholder="Questions, photos you'd like to see, holds"></textarea></label>
+    <div class="policy-box">
+      <p><b>If a bottle is out of stock</b>, I'll contact you so we can swap it for something else or refund it.</p>
+      <p><b>Damaged, broken or lost?</b> Report it within 24 hours of the time tracking shows it delivered. After 24 hours with no report, there's no refund.</p>
+      <label class="check"><input type="checkbox" name="Agreed" value="Yes" required> I understand the delivery and refund policy</label>
+    </div>
   </form>
   <div class="bag-foot">
     <div class="total"><span>Total</span><b class="num">$0</b></div>
@@ -152,6 +209,7 @@
 <div class="toast" role="status" aria-live="polite"></div>
 
 <script src="products.js"></script>
+<script src="reviews.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

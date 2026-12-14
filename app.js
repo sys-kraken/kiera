@@ -1,12 +1,15 @@
-// Kiera Collection storefront: catalog, bottle illustrations, bag and order checkout
+// Divine Essentials storefront: brand catalog, bag with scent requests and order checkout
 const { name: SHOP_NAME, currency: CUR, contact } = window.SHOP;
-const P = window.PRODUCTS.map((p, i) => ({ id: 'p' + i, type: 'single', ...p }));
+const P = window.PRODUCTS.map((p, i) => ({ id: 'p' + i, type: 'bottle', name: 'Any scent', ...p }));
 const byId = Object.fromEntries(P.map(p => [p.id, p]));
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const money = n => CUR + n.toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tint = (c, pct = 16) => `color-mix(in srgb, ${c} ${pct}%, #f7f1ea)`;
+const isSet = p => p.type === 'set';
+const isNamed = p => !isSet(p) && !!p.img;
+const label = p => isSet(p) || isNamed(p) ? `${p.brand} ${p.name}` : p.brand;
 
 /* ---------- glass bottle illustrations ---------- */
 let uid = 0;
@@ -42,61 +45,48 @@ function bottleG(color, shape = 'tall', cap = 'black') {
     <rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.r}" ry="${ry}" fill="none" stroke="rgba(0,0,0,.08)"/>`;
   return { defs, body };
 }
-function bottleSVG(p, cls = '') {
-  const [color, shape, cap] = p.look;
+function bottleSVG(color, shape, cap, cls = '') {
   const g = bottleG(color, shape, cap);
-  return `<svg class="${cls}" viewBox="0 0 100 150" role="img" aria-label="${esc(p.brand + ' ' + p.name)}"><defs>${g.defs}</defs>${g.body}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 100 150" aria-hidden="true"><defs>${g.defs}</defs>${g.body}</svg>`;
 }
-function setSVG(p) {
-  const minis = p.items.map((c, i) => { const g = bottleG(c, 'square', i % 2 ? 'gold' : 'black'); return { g, i }; });
-  return `<svg viewBox="0 0 200 150" role="img" aria-label="${esc(p.brand + ' ' + p.name)}"><defs>${minis.map(m => m.g.defs).join('')}</defs>
-    <rect x="6" y="44" width="188" height="96" rx="10" fill="#fffaf5" stroke="rgba(36,25,26,.1)"/>
-    <rect x="14" y="52" width="172" height="80" rx="6" fill="rgba(36,25,26,.04)"/>
-    ${minis.map(({ g, i }) => `<g transform="translate(${20 + i * 42} 14) scale(.42)">${g.body}</g>`).join('')}
-  </svg>`;
-}
-const photo = (f, alt, cls = '') => `<img class="photo ${cls}" src="images/${f}.jpg" alt="${esc(alt)}" loading="lazy" decoding="async">`;
-function setPhotos(p) {
-  const n = p.imgs.length;
-  return `<div class="set-photos n${n}">${p.imgs.map(f => photo(f, p.brand + ' ' + p.name)).join('')}</div>`;
-}
-const art = p => p.type === 'set'
-  ? (p.imgs?.length ? setPhotos(p) : setSVG(p))
-  : (p.img ? photo(p.img, p.brand + ' ' + p.name) : bottleSVG(p));
-const lookColor = p => p.type === 'set' ? p.items[0] : p.look[0];
+
+/* ---------- card art: brand wordmark on a soft tint ---------- */
+const TONES = ['#c9a06a', '#a3201f', '#4a6a95', '#e1b54a', '#7a4a2a', '#1c8f8a', '#e79aa8', '#5a2a3a', '#3a5a3a', '#8a4a22', '#263c7a', '#d88a6a'];
+const toneOf = p => { let h = 0; for (const ch of p.brand) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return TONES[h % TONES.length]; };
+const art = p => isNamed(p) ? `<img class="photo" src="images/${encodeURI(p.img)}.jpg" alt="${esc(p.brand + ' ' + p.name)}" loading="lazy">` : `<div class="mark${isSet(p) ? ' is-set' : ''}"><span class="mark-brand">${esc(p.brand)}</span>${isSet(p) ? `<span class="mark-sub">${esc(p.name)}</span>` : ''}</div>`;
 
 /* ---------- hero shelf + prices ---------- */
-const pick = names => names.map(n => P.find(p => p.name === n)).filter(Boolean);
-$('.shelf').innerHTML = pick(['Delina', 'Aventus', 'Greenwich Village', "J'adore Eau de Parfum", 'Baccarat Rouge 540 Extrait'])
-  .map((p, i) => p.img ? photo(p.img, p.brand + ' ' + p.name, i === 2 ? 'big' : '') : bottleSVG(p, i === 2 ? 'big' : '')).join('');
-const singles = P.filter(p => p.type === 'single'), sets = P.filter(p => p.type === 'set');
+// Hero shelf: five in-stock perfumes, the middle one larger
+$('.shelf').innerHTML = ['delina-exclusif', 'bleu-de-chanel-edp', 'br540-edp', 'eros-parfum', 'lv-attrape-reves']
+  .map((img, i) => { const p = P.find(x => x.img === img); return `<img class="photo${i === 2 ? ' big' : ''}" src="images/${img}.jpg" alt="${esc(p ? label(p) : '')}">`; }).join('');
+const bottles = P.filter(p => !isSet(p)), sets = P.filter(isSet);
 const mode = arr => { const c = {}; arr.forEach(p => c[p.price] = (c[p.price] || 0) + 1); return +Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; };
-$('#p-bottle').textContent = money(mode(singles));
+$('#p-bottle').textContent = money(mode(bottles));
 $('#p-set').textContent = money(mode(sets));
-$('#p-count').textContent = P.length;
+$('#p-count').textContent = new Set(P.map(p => p.brand)).size;
 
 /* ---------- catalog ---------- */
 const state = { f: 'all', q: '', sort: 'featured' };
 function visible() {
   const q = state.q.trim().toLowerCase();
-  let list = P.filter(p => state.f === 'all' ? true : state.f === 'set' ? p.type === 'set' : p.type === 'single' && p.for === state.f);
-  if (q) list = list.filter(p => [p.brand, p.name, p.family, p.size].join(' ').toLowerCase().includes(q));
-  if (state.sort === 'brand') list = [...list].sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name));
+  let list = P.filter(p => state.f === 'all' || (state.f === 'set') === isSet(p));
+  if (q) list = list.filter(p => [p.brand, p.name, p.size].join(' ').toLowerCase().includes(q));
+  if (state.sort === 'brand') list = [...list].sort((a, b) => a.brand.localeCompare(b.brand) || (isSet(a) - isSet(b)));
   if (state.sort === 'low') list = [...list].sort((a, b) => a.price - b.price);
   if (state.sort === 'high') list = [...list].sort((a, b) => b.price - a.price);
   return list;
 }
-const forLabel = { her: 'For her', him: 'For him', unisex: 'Unisex' };
+const inBag = id => Object.values(cart).some(l => l.id === id);
 function renderGrid() {
   const list = visible();
   $('#grid').innerHTML = list.map(p => `
     <article class="card" data-id="${p.id}">
-      <div class="art${p.type === 'set' ? ' set' : ''}" style="background:${tint(lookColor(p))}" data-open>${art(p)}${p.type === 'set' ? '<span class="tag">Set of 4</span>' : ''}</div>
+      <div class="art${isSet(p) ? ' set' : ''}" style="background:${tint(toneOf(p), isSet(p) ? 22 : 14)}" data-open>${art(p)}${isSet(p) ? '<span class="tag">Set</span>' : ''}</div>
       <div class="card-body">
-        <span class="b">${esc(p.brand)}</span>
-        <h3 data-open>${esc(p.name)}</h3>
-        <span class="meta">${esc(p.size)} · ${p.type === 'set' ? 'Gift set' : forLabel[p.for]}</span>
-        <div class="card-foot"><span class="price num">${money(p.price)}</span><button class="add${cart[p.id] ? ' in' : ''}" data-add>${cart[p.id] ? 'In bag' : 'Add to bag'}</button></div>
+        <span class="b">${isSet(p) || isNamed(p) ? esc(p.brand) : 'Full bottle'}</span>
+        <h3 data-open>${esc(isSet(p) || isNamed(p) ? p.name : p.brand)}</h3>
+        <span class="meta">${esc(p.size)} · ${isSet(p) ? 'Scents confirmed by Kiera' : isNamed(p) ? 'Full bottle' : 'Choose your scent'}</span>
+        <div class="card-foot"><span class="price num">${money(p.price)}</span><button class="add${inBag(p.id) ? ' in' : ''}" data-open>${inBag(p.id) ? 'Add another' : 'Add to bag'}</button></div>
       </div>
     </article>`).join('');
   $('#result-count').textContent = `${list.length} ${list.length === 1 ? 'item' : 'items'}`;
@@ -113,59 +103,69 @@ $('.search input').addEventListener('input', e => { state.q = e.target.value; re
 $('select').addEventListener('change', e => { state.sort = e.target.value; renderGrid(); });
 $('#grid').addEventListener('click', e => {
   const card = e.target.closest('.card'); if (!card) return;
-  if (e.target.closest('[data-add]')) add(card.dataset.id);
-  else if (e.target.closest('[data-open]')) openProduct(card.dataset.id);
+  if (e.target.closest('[data-open]')) openProduct(card.dataset.id);
 });
 
-/* ---------- product dialog ---------- */
+/* ---------- product dialog: pick the scent, then add ---------- */
 const pd = $('#pd');
 function openProduct(id) {
   const p = byId[id];
-  $('.pd-art', pd).className = 'pd-art' + (p.type === 'set' ? ' set' : '');
-  $('.pd-art', pd).style.background = tint(lookColor(p), 20);
+  $('.pd-art', pd).style.background = tint(toneOf(p), 20);
   $('.pd-art', pd).innerHTML = art(p);
-  $('.pd-brand', pd).textContent = p.brand;
-  $('.pd-name', pd).textContent = p.name;
-  const facts = [['Size', p.size], [p.type === 'set' ? 'Includes' : 'Scent', p.family], ['For', p.type === 'set' ? 'Gift set' : forLabel[p.for]]];
+  $('.pd-brand', pd).textContent = isSet(p) || isNamed(p) ? p.brand : 'Full bottle';
+  $('.pd-name', pd).textContent = isSet(p) || isNamed(p) ? p.name : p.brand;
+  const facts = [['Size', p.size],
+    ['How it works', isSet(p) ? 'Kiera confirms which scents are in the set before you pay' : isNamed(p) ? "Kiera confirms it's in stock before you pay" : "Tell Kiera which scent you want. She confirms it's in stock before you pay"]];
   $('.pd-facts', pd).innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const f = $('.pd-scent', pd), inp = $('input', f);
+  $('.pd-scent-label', pd).textContent = isSet(p) ? 'Any scent preferences? (optional)' : `Which ${p.brand} scent?`;
+  inp.placeholder = isSet(p) ? 'e.g. something fresh' : 'Type the perfume name';
+  inp.required = !isSet(p) && !isNamed(p); inp.value = '';
+  $('label', f).hidden = isNamed(p);
   $('.pd-price', pd).textContent = money(p.price);
-  $('.pd-add', pd).onclick = () => { add(id); pd.close(); };
+  f.onsubmit = e => { e.preventDefault(); if (!f.reportValidity()) return; add(id, inp.value.trim()); pd.close(); };
   pd.showModal();
+  if (!isNamed(p)) setTimeout(() => inp.focus(), 50);
 }
 $('.x', pd).addEventListener('click', () => pd.close());
 pd.addEventListener('click', e => { if (e.target === pd) pd.close(); });
 
-/* ---------- bag ---------- */
-let cart = JSON.parse(localStorage.getItem('kc-bag') || '{}');
-for (const id in cart) if (!byId[id]) delete cart[id];
-const save = () => localStorage.setItem('kc-bag', JSON.stringify(cart));
-const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
-const total = () => Object.entries(cart).reduce((a, [id, q]) => a + byId[id].price * q, 0);
-function add(id) {
-  cart[id] = (cart[id] || 0) + 1; save(); refresh();
-  toast(`${byId[id].name} added to your bag`);
+/* ---------- bag: one line per product + scent ---------- */
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem('kc-bag-v2') || '{}'); } catch {}
+for (const k in cart) if (!byId[cart[k]?.id]) delete cart[k];
+const save = () => { try { localStorage.setItem('kc-bag-v2', JSON.stringify(cart)); } catch {} };
+const count = () => Object.values(cart).reduce((a, l) => a + l.q, 0);
+const total = () => Object.values(cart).reduce((a, l) => a + byId[l.id].price * l.q, 0);
+function add(id, scent = '') {
+  const key = id + '|' + scent.toLowerCase();
+  cart[key] = cart[key] ? { ...cart[key], q: cart[key].q + 1 } : { id, scent, q: 1 };
+  save(); refresh();
+  toast(`${label(byId[id])}${scent && !isSet(byId[id]) && !isNamed(byId[id]) ? ' – ' + scent : ''} added to your bag`);
 }
-function setQty(id, q) { if (q <= 0) delete cart[id]; else cart[id] = q; save(); refresh(); }
+function setQty(key, q) { if (q <= 0) delete cart[key]; else cart[key].q = q; save(); refresh(); }
+const lineName = l => { const p = byId[l.id]; return isSet(p) || isNamed(p) ? `${p.brand} ${p.name}` : `${p.brand} – ${l.scent}`; };
+const initials = b => b.split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
 function refresh() {
   const n = count();
   $('.cart-btn .count').textContent = n;
   $('.cart-btn').classList.toggle('has', n > 0);
   $('.total b').textContent = money(total());
-  const ids = Object.keys(cart);
-  $('.bag-list').innerHTML = ids.length ? ids.map(id => { const p = byId[id]; return `
-    <div class="line" data-id="${id}">
-      <div class="thumb${p.type === 'set' ? ' set' : ''}" style="background:${tint(lookColor(p))}">${art(p)}</div>
-      <div><small>${esc(p.brand)}</small><b>${esc(p.name)}</b><small>${esc(p.size)}</small>
-        <div class="qty"><button data-q="-1" aria-label="One less">−</button><span class="num">${cart[id]}</span><button data-q="1" aria-label="One more">+</button></div></div>
-      <span class="lp num">${money(p.price * cart[id])}</span>
+  const keys = Object.keys(cart);
+  $('.bag-list').innerHTML = keys.length ? keys.map(k => { const l = cart[k], p = byId[l.id]; return `
+    <div class="line" data-key="${esc(k)}">
+      <div class="thumb" style="background:${tint(toneOf(p), 30)}">${isNamed(p) ? art(p) : `<span>${esc(initials(p.brand))}</span>`}</div>
+      <div><small>${esc(p.brand)}</small><b>${esc(isSet(p) || isNamed(p) ? p.name : l.scent)}</b><small>${esc(p.size)}${isSet(p) && l.scent ? ' · Preference: ' + esc(l.scent) : ''}</small>
+        <div class="qty"><button data-q="-1" aria-label="One less">−</button><span class="num">${l.q}</span><button data-q="1" aria-label="One more">+</button></div></div>
+      <span class="lp num">${money(p.price * l.q)}</span>
     </div>`; }).join('') : '<p class="bag-empty">Your bag is empty</p>';
-  $('.go').disabled = !ids.length;
-  $('.go').style.opacity = ids.length ? 1 : .5;
+  $('.go').disabled = !keys.length;
+  $('.go').style.opacity = keys.length ? 1 : .5;
   renderGrid();
 }
 $('.bag-list').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if (!b) return;
-  const id = b.closest('.line').dataset.id; setQty(id, cart[id] + +b.dataset.q);
+  const key = b.closest('.line').dataset.key; setQty(key, cart[key].q + +b.dataset.q);
 });
 
 const bag = $('#bag'), scrim = $('.scrim');
@@ -186,18 +186,17 @@ $('.x', bag).addEventListener('click', closeBag);
 scrim.addEventListener('click', closeBag);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && bag.classList.contains('open')) closeBag(); });
 $('.back').addEventListener('click', () => step('list'));
-$$('input[name=Delivery]').forEach(r => r.addEventListener('change', () => { $('.addr').hidden = r.value !== 'Delivery' || !r.checked; $('.addr textarea').required = !$('.addr').hidden; }));
 
 $('.go').addEventListener('click', () => {
   if (bag.dataset.step === 'list') return step('form');
   const form = $('.checkout');
   if (!form.reportValidity()) return;
   const d = Object.fromEntries(new FormData(form));
-  const lines = Object.entries(cart).map(([id, q]) => { const p = byId[id]; return `${q} × ${p.brand} ${p.name} (${p.size}) ${money(p.price * q)}`; });
+  const lines = Object.values(cart).map(l => { const p = byId[l.id]; return `${l.q} × ${lineName(l)} (${p.size}) ${money(p.price * l.q)}${isSet(p) && l.scent ? `\n    Preference: ${l.scent}` : ''}`; });
   const text = [`New order for ${SHOP_NAME}`, '', ...lines, '', `Total: ${money(total())}`, '',
-    `Name: ${d.Name}`, `Contact: ${d.Contact}`, d.Email ? `Email: ${d.Email}` : null, `Pickup or delivery: ${d.Delivery}`,
-    d.Delivery === 'Delivery' && d.Address ? `Address: ${d.Address}` : null, d.Note ? `Note: ${d.Note}` : null].filter(x => x != null).join('\n');
-  $('.order-text').textContent = text;
+    `Name: ${d.Name}`, `Contact: ${d.Contact}`, d.Email ? `Email: ${d.Email}` : null, `Delivery address: ${d.Address}`,
+    d.Note ? `Note: ${d.Note}` : null, 'Agreed to the delivery and refund policy: Yes'].filter(x => x != null).join('\n');
+  $('.done .order-text').textContent = text;
   const acts = [];
   if (contact.email) acts.push(`<a class="btn btn-main" href="mailto:${contact.email}?subject=${encodeURIComponent('Order for ' + SHOP_NAME)}&body=${encodeURIComponent(text)}">Send by email</a>`);
   if (contact.instagram) acts.push(`<a class="btn ${acts.length ? 'btn-quiet' : 'btn-main'}" href="https://ig.me/m/${contact.instagram}" target="_blank" rel="noopener" data-copy>Copy and open Instagram</a>`);
@@ -208,8 +207,54 @@ $('.go').addEventListener('click', () => {
   step('done');
 });
 $('.done-actions').addEventListener('click', e => {
-  if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText($('.order-text').textContent); toast('Order copied'); }
+  if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText($('.done .order-text').textContent); toast('Order copied'); }
   if (e.target.closest('[data-new]')) { cart = {}; save(); refresh(); $('.checkout').reset(); step('list'); closeBag(); }
+});
+
+/* ---------- customer photos ---------- */
+const photos = window.CUSTOMER_PHOTOS || [];
+if (photos.length) {
+  $('#gallery').innerHTML = photos.map(ph => `<figure><img src="customers/${encodeURI(ph.file)}" alt="${esc(ph.caption || 'A customer with their bottle')}" loading="lazy">${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}</figure>`).join('');
+  $('#gallery').hidden = false;
+  $('#delivered').classList.add('has-photos');
+}
+
+/* ---------- reviews ---------- */
+const reviews = window.REVIEWS || [];
+const starStr = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+if (reviews.length) {
+  const avg = reviews.reduce((a, r) => a + r.rating, 0) / reviews.length;
+  $('#review-summary').textContent = `${avg.toFixed(1)} out of 5 from ${reviews.length} review${reviews.length > 1 ? 's' : ''}`;
+  $('#review-list').innerHTML = reviews.map(r => `<article class="review">
+    <p class="review-stars" aria-label="${r.rating} out of 5 stars">${starStr(r.rating)}</p>
+    <p class="review-body">${esc(r.text)}</p>
+    <p class="review-by"><b>${esc(r.name)}</b>${r.bought ? ` · ${esc(r.bought)}` : ''}</p>
+  </article>`).join('');
+} else {
+  $('#review-list').innerHTML = '<p class="review-empty">No reviews yet. Bought from Kiera? Be the first to leave one.</p>';
+}
+$('#review-product').insertAdjacentHTML('beforeend', P.map(p => `<option>${esc(label(p))}</option>`).join(''));
+
+const sendButtons = (text, subject) => {
+  const acts = [];
+  if (contact.email) acts.push(`<a class="btn btn-main" href="mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}">Send by email</a>`);
+  if (contact.instagram) acts.push(`<a class="btn ${acts.length ? 'btn-quiet' : 'btn-main'}" href="https://ig.me/m/${contact.instagram}" target="_blank" rel="noopener" data-copy>Copy and open Instagram</a>`);
+  if (contact.phone) acts.push(`<a class="btn btn-quiet" href="sms:${contact.phone.replace(/[^+\d]/g, '')}?&body=${encodeURIComponent(text)}">Send by text</a>`);
+  acts.push(`<button type="button" class="btn btn-quiet" data-copy>Copy review</button>`);
+  return acts.join('');
+};
+$('#review-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  const text = [`New review for ${SHOP_NAME}`, '', `Rating: ${starStr(+d.Rating)} (${d.Rating}/5)`, `Name: ${d.Name}`,
+    d.Bought ? `Bought: ${d.Bought}` : null, '', d.Review].filter(x => x != null).join('\n');
+  $('.review-text').textContent = text;
+  $('.review-actions').innerHTML = sendButtons(text, 'Review for ' + SHOP_NAME);
+  $('.review-sent').hidden = false;
+  $('.review-sent').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+$('.review-actions').addEventListener('click', e => {
+  if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText($('.review-text').textContent); toast('Review copied'); }
 });
 
 /* ---------- footer contact + toast ---------- */
