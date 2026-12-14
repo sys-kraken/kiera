@@ -33,7 +33,9 @@
   };
 
   // The page names its script with data-app on the db.js tag (default app.js)
-  const app = document.currentScript?.dataset.app || 'app.js';
+  // The ?v= on db.js is passed on, so a new version reloads the page script too
+  const v = (document.currentScript?.src || '').split('?')[1];
+  const app = (document.currentScript?.dataset.app || 'app.js') + (v ? '?' + v : '');
   const start = () => { const s = document.createElement('script'); s.src = app; document.body.appendChild(s); };
   if (!on) return start();
 

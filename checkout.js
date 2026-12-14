@@ -81,7 +81,7 @@ form.addEventListener('submit', async e => {
       console.error('Order not saved', err);
       btn.disabled = false; render();
       const m = /Only \d+ left of [^"}]+|is not available/.exec(err.message || '');
-      return showError(m ? (m[0].startsWith('Only') ? `${m[0]}. Please lower the quantity and try again.` : 'A bottle in your bag just sold out. Please remove it and try again.')
+      return showError(m ? (m[0].startsWith('Only') ? `${m[0]}. Please lower the quantity and try again.` : 'An item in your bag just sold out. Please remove it and try again.')
         : "Your order couldn't be placed. Check your connection and try again.");
       }
     }
@@ -196,7 +196,7 @@ async function downloadPDF() {
   para("Damaged, broken or lost? Report it within 24 hours of the time tracking shows it delivered. After 24 hours with no report, there's no refund.");
   color(ROSE); doc.textWithLink('Report a problem: ' + reportUrl, M, fy, { url: reportUrl }); fy += 18;
   color(MUTED); doc.setFontSize(8);
-  doc.text(`Divine Essentials · Brand names are used only to describe each bottle. Divine Essentials isn't affiliated with any fragrance house.`, M, fy);
+  doc.text('Divine Essentials', M, fy);
 
   doc.save(`Divine-Essentials-receipt${R.ref ? '-' + R.ref : ''}.pdf`);
 }

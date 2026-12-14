@@ -5,9 +5,10 @@ window.SHOP = {
   name: 'Divine Essentials',
   currency: '$',
   contact: {
-    instagram: '', // e.g. 'divine.essentials'
-    email: '',     // e.g. 'orders@divineessentials.com'
-    phone: '',     // e.g. '+1 555 000 0000'
+    instagram: 'kieraisdivinee',
+    facebook: 'https://www.facebook.com/share/1Ed133ZApU/',
+    email: 'makieraalston@gmail.com',
+    phone: '(872) 362-3932',
   },
 };
 

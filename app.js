@@ -66,12 +66,15 @@ const inStock = (id, want) => { const p = byId[id]; return p.stock == null || wa
 const art = p => p.img ? `<img class="photo" src="${esc(imgSrc(p.img))}" alt="${esc(p.brand + ' ' + p.name)}" loading="lazy">` : `<div class="mark${isSet(p) ? ' is-set' : ''}"><span class="mark-brand">${esc(p.brand)}</span>${isSet(p) ? `<span class="mark-sub">${esc(p.name)}</span>` : ''}</div>`;
 
 /* ---------- hero shelf + prices ---------- */
-// Hero shelf: five in-stock perfumes, the middle one larger
-$('.shelf').innerHTML = ['delina-exclusif', 'bleu-de-chanel-edp', 'br540-edp', 'eros-parfum', 'lv-attrape-reves']
-  .map((img, i) => { const p = P.find(x => x.img === img); return `<img class="photo${i === 2 ? ' big' : ''}" src="images/${img}.jpg" alt="${esc(p ? label(p) : '')}">`; }).join('');
-const bottles = P.filter(p => p.type === 'bottle'), sets = P.filter(isSet);
+// Hero shelf: four in-stock perfumes (the middle one larger) and, when they're in the shop, a pair of headphones
+const shelf = ['delina-exclusif', 'bleu-de-chanel-edp', 'br540-edp', 'eros-parfum'];
+if (P.some(isGear)) shelf.push('hero-airpods');
+$('.shelf').innerHTML = shelf
+  .map((img, i) => { const p = P.find(x => x.img === img); return `<img class="photo${i === 2 ? ' big' : ''}${img === 'hero-airpods' ? ' gear' : ''}" src="images/${img}.jpg?v=2" alt="${img === 'hero-airpods' ? 'AirPods Max headphones' : esc(p ? label(p) : '')}">`; }).join('');
+const bottles = P.filter(p => p.type === 'bottle'), sets = P.filter(isSet), gear = P.filter(isGear);
 // Headphones filter only when there are headphones in the shop
-if (!P.some(isGear)) document.querySelectorAll('[data-f="headphones"], [data-filter="headphones"]').forEach(el => el.remove());
+if (gear.length) $('#p-gear').textContent = money(Math.min(...gear.map(p => p.price)));
+else { document.querySelectorAll('[data-f="headphones"], [data-filter="headphones"]').forEach(el => el.remove()); $('#p-gear').parentElement.remove(); }
 const mode = arr => { const c = {}; arr.forEach(p => c[p.price] = (c[p.price] || 0) + 1); return +Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; };
 if (bottles.length) $('#p-bottle').textContent = money(mode(bottles));
 if (sets.length) $('#p-set').textContent = money(mode(sets));

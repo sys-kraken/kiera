@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Divine Essentials | Designer perfume, priced to move</title>
-<meta name="description" content="Divine Essentials: designer and niche perfume, delivered. Full bottles $75.">
+<title>Divine Essentials | Designer perfume and headphones, priced to move</title>
+<meta name="description" content="Divine Essentials: designer and niche perfume and AirPods Max headphones, delivered or picked up.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=13">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#fae9ed">
 
 </head>
 <body>
+<p class="announce"><span class="ann-long">Looking for something that’s not on the site? <a href="#contact" data-reach>Send me a request.</a> If I can get it, I’ll let you know and add it to the shop.</span><span class="ann-short">Want something that’s not listed? <a href="#contact" data-reach>Just ask me.</a></span></p>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#"><img class="logo" src="images/logo.png" alt="Divine Essentials" width="1300" height="468"></a>
     <nav class="nav" aria-label="Main">
       <a href="#shop">Shop</a>
       <a href="#shop" data-filter="set">Sets</a>
+      <a href="#shop" data-filter="headphones">Headphones</a>
       <a href="#how">How it works</a>
       <a href="#reviews">Reviews</a>
       <a href="#faq">Questions</a>
@@ -37,12 +39,13 @@
     <div class="wrap">
       <div class="hero-text">
         <p class="eyebrow">From my shelf to yours</p>
-        <h1>Designer perfume, <i>priced to move</i></h1>
-        <p class="lead">Baccarat Rouge 540, Bleu de Chanel, Delina Exclusif, Louis Vuitton, Bond No. 9 and more. Every bottle shows what's in stock right now.</p>
-        <div class="cta"><a href="#shop" class="btn btn-main">Shop the collection</a><a href="#shop" class="btn btn-quiet" data-filter="set">See the sets</a></div>
+        <h1>Designer perfume &amp; headphones, <i>priced to move</i></h1>
+        <p class="lead">Baccarat Rouge 540, Bleu de Chanel, Delina Exclusif, Louis Vuitton, Bond No. 9 and more, plus AirPods Max headphones. Everything shows what's in stock right now.</p>
+        <div class="cta"><a href="#shop" class="btn btn-main">Shop the collection</a><a href="#shop" class="btn btn-quiet" data-filter="headphones">Shop headphones</a></div>
         <dl class="prices">
           <div><dt>Full bottles</dt><dd class="num" id="p-bottle">$75</dd></div>
           <div><dt>Sets</dt><dd class="num" id="p-set">$125</dd></div>
+          <div><dt>Headphones</dt><dd class="num" id="p-gear">$200</dd></div>
           <div><dt>Brands</dt><dd class="num" id="p-count">0</dd></div>
         </dl>
       </div>
@@ -126,8 +129,8 @@
             </div>
           </fieldset>
           <label>Your name<input name="Name" required autocomplete="name" placeholder="First name is fine"></label>
-          <label>What you bought<select name="Bought" id="review-product"><option value="">Choose a bottle (optional)</option></select></label>
-          <label>Your review<textarea name="Review" rows="4" required placeholder="How was the scent, the bottle, the delivery?"></textarea></label>
+          <label>What you bought<select name="Bought" id="review-product"><option value="">Choose a product (optional)</option></select></label>
+          <label>Your review<textarea name="Review" rows="4" required placeholder="How was the product, the packaging, the delivery?"></textarea></label>
           <button class="btn btn-main">Send review</button>
           <div class="review-sent" hidden>
             <p><b>Thank you!</b> Send this to Kiera and it will go up once she's read it.</p>
@@ -144,11 +147,11 @@
       <h2>Questions</h2>
       <div>
         <details open><summary>Where do these come from</summary><p>They're from my personal collection. I bought more than I could ever wear, so I'm letting them go at a fraction of the store price.</p></details>
-        <details><summary>Are the bottles new</summary><p>Yes, they're new. Ask about any bottle and I'll send photos.</p></details>
+        <details><summary>Is everything new</summary><p>Yes, everything is new. Ask about any item and I'll send photos.</p></details>
         <details><summary>How do I get my order</summary><p>Delivery or pickup. Add your address at checkout for delivery, or mention pickup in the note and we'll arrange it.</p></details>
-        <details><summary>What if a bottle is out of stock</summary><p>I'll contact you to let you know. We can switch it for something else, or I'll refund you for it.</p></details>
+        <details><summary>What if something is out of stock</summary><p>I'll contact you to let you know. We can switch it for something else, or I'll refund you for it.</p></details>
         <details><summary>What if my order arrives damaged or gets lost</summary><p>Report it within 24 hours of the time tracking shows it delivered, using the <a class="text-link" href="report.html">report form</a>. If nothing is reported within those 24 hours, there's no refund.</p></details>
-        <details><summary>Can I hold a bottle</summary><p>Send your order and mention it in the note. I'll keep it for you while we arrange payment.</p></details>
+        <details><summary>Can I hold an item</summary><p>Send your order and mention it in the note. I'll keep it for you while we arrange payment.</p></details>
       </div>
     </div>
   </section>
@@ -186,10 +189,10 @@
 <div class="scrim" hidden></div>
 <div class="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js"></script>
+<script src="products.js?v=13"></script>
 <script src="reviews.js"></script>
 <script src="config.js"></script>
-<script src="footer.js"></script>
-<script src="db.js"></script>
+<script src="footer.js?v=13"></script>
+<script src="db.js?v=13"></script>
 </body>
 </html>

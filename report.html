@@ -7,7 +7,7 @@
 <meta name="description" content="Order arrived damaged, broken or didn't arrive? Report it within 24 hours of delivery.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=13">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#fae9ed">
@@ -53,21 +53,21 @@
     <section class="co-sec">
       <h2><span class="co-n">2</span>What happened</h2>
       <div class="rp-issues" role="radiogroup" aria-label="What happened">
-        <label class="rp-issue"><input type="radio" name="issue" value="damaged" required><span>Box or bottle damaged</span></label>
-        <label class="rp-issue"><input type="radio" name="issue" value="broken"><span>Bottle broken or leaking</span></label>
+        <label class="rp-issue"><input type="radio" name="issue" value="damaged" required><span>Box or item damaged</span></label>
+        <label class="rp-issue"><input type="radio" name="issue" value="broken"><span>Item broken, leaking or not working</span></label>
         <label class="rp-issue"><input type="radio" name="issue" value="lost"><span>Shows delivered, never arrived</span></label>
-        <label class="rp-issue"><input type="radio" name="issue" value="wrong"><span>Wrong bottle</span></label>
+        <label class="rp-issue"><input type="radio" name="issue" value="wrong"><span>Wrong item</span></label>
         <label class="rp-issue"><input type="radio" name="issue" value="missing"><span>Something missing</span></label>
         <label class="rp-issue"><input type="radio" name="issue" value="other"><span>Something else</span></label>
       </div>
       <div class="co-row">
-        <label>Tell us what happened<textarea name="details" rows="4" required maxlength="4000" placeholder="Which bottle, what you found when you opened the package"></textarea></label>
+        <label>Tell us what happened<textarea name="details" rows="4" required maxlength="4000" placeholder="Which item, what you found when you opened the package"></textarea></label>
       </div>
     </section>
 
     <section class="co-sec">
       <h2><span class="co-n">3</span>Photos</h2>
-      <p class="rp-help">Add up to 4 photos of the package and the bottle. For damage, photos are needed to process a refund.</p>
+      <p class="rp-help">Add up to 4 photos of the package and the item. For damage, photos are needed to process a refund.</p>
       <div class="rp-photos" id="rp-photos"></div>
       <label class="btn btn-quiet rp-add">Add photos<input type="file" accept="image/*" multiple hidden id="rp-file"></label>
     </section>
@@ -87,9 +87,9 @@
 <footer class="site-foot" id="site-foot"></footer>
 <div class="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js"></script>
+<script src="products.js?v=13"></script>
 <script src="config.js"></script>
-<script src="footer.js"></script>
-<script src="db.js" data-app="report.js"></script>
+<script src="footer.js?v=13"></script>
+<script src="db.js?v=13" data-app="report.js"></script>
 </body>
 </html>
