@@ -130,13 +130,16 @@ const ORDER_TAB = s => s === 'delivered' ? 'delivered' : ['cancelled', 'refunded
 /* ---------- orders ---------- */
 const orderRef = o => o.id.slice(0, 8).toUpperCase();
 const phoneOf = s => { const d = String(s || '').replace(/[^\d+]/g, ''); return d.replace(/\D/g, '').length >= 7 ? d : null; };
+// Orders from before the delivery fee have neither field: no fee line for those
+const isPickup = o => o.fulfilment === 'pickup';
+const feeLine = o => isPickup(o) ? ['Pickup', 'Free'] : +o.delivery_fee > 0 ? ['Delivery fee (8%)', money(o.delivery_fee)] : null;
 const contactLinks = o => {
   const ph = phoneOf(o.contact), ig = /^@?[a-z0-9._]{2,30}$/i.test(o.contact.trim()) && !ph ? o.contact.trim().replace(/^@/, '') : null;
   const out = [];
   if (ph) out.push(`<a class="btn btn-quiet btn-sm" href="tel:${ph}">Call</a>`, `<a class="btn btn-quiet btn-sm" href="sms:${ph}">Text</a>`);
   if (ig) out.push(`<a class="btn btn-quiet btn-sm" href="https://ig.me/m/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>`);
   if (o.email) out.push(`<a class="btn btn-quiet btn-sm" href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Your Divine Essentials order #' + orderRef(o))}">Email</a>`);
-  out.push(`<a class="btn btn-quiet btn-sm" href="https://maps.google.com/?q=${encodeURIComponent(o.address)}" target="_blank" rel="noopener">Map</a>`);
+  if (!isPickup(o)) out.push(`<a class="btn btn-quiet btn-sm" href="https://maps.google.com/?q=${encodeURIComponent(o.address)}" target="_blank" rel="noopener">Map</a>`);
   return `<div class="contact-links">${out.join('')}</div>`;
 };
 function renderOrders() {
@@ -151,12 +154,13 @@ function renderOrders() {
         <span class="ref num">#${orderRef(o)} · ${fmtDate(o.created_at)}</span>
         <h3>${esc(o.name)}</h3>
         <p>${esc(o.contact)}${o.email ? ` · <a class="link" href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ''}</p>
-        <p>${esc(o.address)}</p>
+        <p>${isPickup(o) ? '<b>Pickup</b> · arrange a time' : esc(o.address)}</p>
         ${o.note ? `<p><i>“${esc(o.note)}”</i></p>` : ''}
         ${contactLinks(o)}
       </div>
       <ul>
         ${o.items.map(i => `<li><span>${i.qty} × ${esc(i.brand)} ${esc(i.name)}${i.scent ? ` <small class="muted">(${esc(i.scent)})</small>` : ''}</span><span class="num">${money(i.price * i.qty)}</span></li>`).join('')}
+        ${feeLine(o) ? `<li><span>${feeLine(o)[0]}</span><span class="num">${feeLine(o)[1]}</span></li>` : ''}
         <li class="total"><span>Total</span><span class="num">${money(o.total)}</span></li>
       </ul>
       <div class="order-side">
@@ -455,8 +459,8 @@ const timeline = o => [
 const orderText = o => [`Order #${orderRef(o)} · ${fmtLong(o.created_at)} · ${o.status}`,
   ...timeline(o).filter(t => t[1]).map(([k, d]) => `${k}: ${fmtLong(d)}`), '',
   ...o.items.map(i => `${i.qty} × ${i.brand} ${i.name}${i.size ? ` (${i.size})` : ''}${i.scent ? ` – ${i.scent}` : ''}  ${money(i.price * i.qty)}`),
-  `Total: ${money(o.total)}`, '', `Name: ${o.name}`, `Phone: ${o.contact}`, o.email ? `Email: ${o.email}` : null,
-  `Deliver to: ${o.address}`, o.note ? `Note: ${o.note}` : null].filter(x => x != null).join('\n');
+  feeLine(o) ? `${feeLine(o)[0]}: ${feeLine(o)[1]}` : null, `Total: ${money(o.total)}`, '', `Name: ${o.name}`, `Phone: ${o.contact}`, o.email ? `Email: ${o.email}` : null,
+  isPickup(o) ? 'Pickup (arrange a time and place)' : `Deliver to: ${o.address}`, o.note ? `Note: ${o.note}` : null].filter(x => x != null).join('\n');
 function openOrder(id) {
   const o = orders.find(x => x.id === id); if (!o) return;
   const ph = phoneOf(o.contact), rel = reports.filter(r => r.order_ref.replace(/^#/, '').toUpperCase().slice(0, 8) === orderRef(o));
@@ -501,8 +505,8 @@ function openOrder(id) {
           ${o.email ? `<p><a class="link" href="mailto:${esc(o.email)}">${esc(o.email)}</a></p>` : ''}
         </section>
         <section>
-          <h3>Deliver to</h3>
-          <p>${esc(o.address)}</p>
+          <h3>${isPickup(o) ? 'Pickup' : 'Deliver to'}</h3>
+          <p>${isPickup(o) ? 'Customer picks up. Contact them to arrange a time and place.' : esc(o.address)}</p>
           <p class="muted">${o.agreed ? 'Agreed to the delivery and refund policy' : 'Did not tick the policy box'}</p>
         </section>
       </div>
@@ -518,6 +522,7 @@ function openOrder(id) {
             <b class="num">${money(i.price * i.qty)}</b>
           </li>`; }).join('')}
         </ul>
+        ${feeLine(o) ? `<div class="od-fee"><span>${feeLine(o)[0]}</span><span class="num">${feeLine(o)[1]}</span></div>` : ''}
         <div class="od-total"><span>Total</span><b class="num">${money(o.total)}</b></div>
       </section>
       ${rel.length ? `<section><h3>Reports for this order</h3>${rel.map(r => `<p class="od-rep"><span class="status ${r.status === 'new' ? 'new' : ''}">${r.status}</span> ${esc(ISSUES[r.issue] || r.issue)} · ${fmtDate(r.created_at)}</p><p class="od-rep-time">${timing(r)}</p>`).join('')}

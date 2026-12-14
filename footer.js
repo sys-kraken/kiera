@@ -56,45 +56,35 @@
     <button class="share-btn" type="button" data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"/></svg>Share this shop</button>
   </div>`;
 
-  // Share: the phone's own share sheet when there is one, otherwise a menu of networks
-  const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.3L5.4 21H2.3l7.2-8.3L1.9 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>';
-  const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.2-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.5-.7-2.2-1.4-.6-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.5.3-.4c.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.3-.5-.4z"/></svg>';
-  const LINK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>';
+  // Share: the link with its preview card, ready to copy and paste anywhere
   const shareUrl = new URL('./', location.href).href;
-  const shareText = 'Designer perfume and AirPods Max headphones, priced to move. Divine Essentials';
-  const u = encodeURIComponent(shareUrl), t = encodeURIComponent(shareText);
-  const nets = [
-    [`https://www.facebook.com/sharer/sharer.php?u=${u}`, 'facebook', 'Facebook', ICON.facebook],
-    [`https://x.com/intent/post?url=${u}&text=${t}`, 'xcom', 'X', X_ICON],
-    [`https://wa.me/?text=${t}%20${u}`, 'whatsapp', 'WhatsApp', WA_ICON],
-    [`sms:?&body=${t}%20${u}`, 'text', 'Text', ICON.text],
-    [`mailto:?subject=${encodeURIComponent('Divine Essentials')}&body=${t}%0A${u}`, 'email', 'Email', ICON.email],
-  ];
   const sh = document.createElement('dialog');
-  sh.className = 'reach';
+  sh.className = 'reach share';
   sh.setAttribute('aria-labelledby', 'share-title');
   sh.innerHTML = `
     <button class="x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <h3 id="share-title">Share this shop</h3>
-    <p>Know someone who'd love these? Send them the link.</p>
-    <ul class="reach-list share-list">${nets.map(([href, cls, name, svg]) => `<li><a href="${href}"${/^https/.test(href) ? ' target="_blank" rel="noopener"' : ''}><span class="reach-ic ${cls}">${svg}</span><span><b>${name}</b></span></a></li>`).join('')}
-      <li><button type="button" data-copy-link><span class="reach-ic">${LINK_ICON}</span><span><b>Copy link</b></span></button></li></ul>`;
+    <p>Copy the link and paste it anywhere. It shows this preview.</p>
+    <div class="share-card">
+      <img src="images/share.jpg" alt="" width="1200" height="630">
+      <div><small>${esc(new URL(shareUrl).host)}</small><b>Divine Essentials | Designer perfume &amp; headphones, priced to move</b></div>
+    </div>
+    <div class="share-copy">
+      <input readonly value="${esc(shareUrl)}" aria-label="Shop link">
+      <button class="btn btn-main" type="button" data-copy-link>Copy link</button>
+    </div>`;
   document.body.appendChild(sh);
+  const shInput = sh.querySelector('input');
   sh.querySelector('.x').addEventListener('click', () => sh.close());
   sh.addEventListener('click', e => { if (e.target === sh) sh.close(); });
+  shInput.addEventListener('focus', () => shInput.select());
   sh.querySelector('[data-copy-link]').addEventListener('click', async e => {
-    const b = e.currentTarget.querySelector('b');
-    try { await navigator.clipboard.writeText(shareUrl); b.textContent = 'Link copied'; }
-    catch { b.textContent = 'Copy failed, press and hold the link'; }
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(shareUrl); b.textContent = 'Copied'; }
+    catch { shInput.focus(); shInput.select(); b.textContent = 'Press and hold to copy'; }
     setTimeout(() => { b.textContent = 'Copy link'; }, 2500);
   });
-  document.querySelectorAll('[data-share]').forEach(btn => btn.addEventListener('click', async () => {
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title: 'Divine Essentials', text: shareText, url: shareUrl }); return; }
-      catch (err) { if (err.name === 'AbortError') return; }
-    }
-    sh.showModal();
-  }));
+  document.querySelectorAll('[data-share]').forEach(btn => btn.addEventListener('click', () => sh.showModal()));
 
   // Request modal: opens from any link marked data-reach (the top banner)
   const tel = (contact.phone || '').replace(/[^+\d]/g, '');

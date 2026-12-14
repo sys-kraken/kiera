@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://divine-essentials.vercel.app/images/share.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#fae9ed">
@@ -60,19 +60,25 @@
       </section>
 
       <section class="co-sec">
-        <h2><span class="co-n">2</span>Delivery</h2>
-        <p class="co-hint">Prefer pickup? Mention it in the order note.</p>
-        <div class="co-row">
-          <label>Street address<input name="street" required autocomplete="address-line1"></label>
+        <h2><span class="co-n">2</span>Delivery or pickup</h2>
+        <div class="co-ways" role="radiogroup" aria-label="Delivery or pickup">
+          <label class="rp-issue"><input type="radio" name="fulfilment" value="delivery" checked><span><b>Delivery</b><small>8% delivery fee</small></span></label>
+          <label class="rp-issue"><input type="radio" name="fulfilment" value="pickup"><span><b>Pickup</b><small>Free · we'll arrange a time</small></span></label>
         </div>
-        <div class="co-row">
-          <label><span>Apartment, suite, unit <span class="opt">optional</span></span><input name="unit" autocomplete="address-line2"></label>
+        <div class="co-address">
+          <div class="co-row">
+            <label>Street address<input name="street" required autocomplete="address-line1"></label>
+          </div>
+          <div class="co-row">
+            <label><span>Apartment, suite, unit <span class="opt">optional</span></span><input name="unit" autocomplete="address-line2"></label>
+          </div>
+          <div class="co-row three">
+            <label>City<input name="city" required autocomplete="address-level2"></label>
+            <label>State<input name="state" required autocomplete="address-level1" maxlength="20"></label>
+            <label>ZIP code<input name="zip" required autocomplete="postal-code" inputmode="numeric" maxlength="10"></label>
+          </div>
         </div>
-        <div class="co-row three">
-          <label>City<input name="city" required autocomplete="address-level2"></label>
-          <label>State<input name="state" required autocomplete="address-level1" maxlength="20"></label>
-          <label>ZIP code<input name="zip" required autocomplete="postal-code" inputmode="numeric" maxlength="10"></label>
-        </div>
+        <p class="co-hint co-pickup-hint" hidden>I'll contact you to set a pickup time and place.</p>
         <div class="co-row">
           <label><span>Order note <span class="opt">optional</span></span><textarea name="note" rows="3" placeholder="Gift message, delivery instructions, questions"></textarea></label>
         </div>
@@ -100,6 +106,7 @@
       <div class="co-lines"></div>
       <dl class="co-totals">
         <div><dt>Subtotal</dt><dd class="num" id="co-sub">$0</dd></div>
+        <div><dt id="co-fee-label">Delivery fee (8%)</dt><dd class="num" id="co-fee">$0</dd></div>
         <div class="co-total"><dt>Total</dt><dd class="num" id="co-total">$0</dd></div>
       </dl>
     </aside>
@@ -126,7 +133,7 @@
       </header>
       <div class="rc-parties">
         <div><h4>Billed to</h4><p id="rc-bill"></p></div>
-        <div><h4>Deliver to</h4><p id="rc-ship"></p></div>
+        <div><h4 id="rc-ship-h">Deliver to</h4><p id="rc-ship"></p></div>
       </div>
       <table class="rc-items">
         <thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead>
@@ -134,6 +141,7 @@
       </table>
       <dl class="rc-totals">
         <div><dt>Subtotal</dt><dd class="num" id="rc-sub"></dd></div>
+        <div><dt id="rc-fee-label">Delivery fee (8%)</dt><dd class="num" id="rc-fee"></dd></div>
         <div class="rc-grand"><dt>Total paid</dt><dd class="num" id="rc-total"></dd></div>
       </dl>
       <p class="rc-note" id="rc-note" hidden></p>
@@ -156,9 +164,9 @@
 <footer class="site-foot" id="site-foot"></footer>
 <div class="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=16"></script>
+<script src="products.js?v=17"></script>
 <script src="config.js"></script>
-<script src="footer.js?v=16"></script>
-<script src="db.js?v=16" data-app="checkout.js"></script>
+<script src="footer.js?v=17"></script>
+<script src="db.js?v=17" data-app="checkout.js"></script>
 </body>
 </html>
