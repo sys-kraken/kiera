@@ -356,7 +356,7 @@ input[type=radio]{accent-color:var(--rouge)}
 .co-row.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
 .co-form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--ink-2)}
 .co-form .opt{font-weight:400;color:var(--ink-3)}
-.co-form input:not([type=checkbox]),.co-form textarea{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);height:48px;padding:0 14px;border:1px solid rgba(21,17,19,.16);border-radius:var(--r-sm);background:#fff;transition:border-color .16s var(--ease)}
+.co-form input:not([type=checkbox]):not([type=radio]):not([type=file]),.co-form textarea{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);height:48px;padding:0 14px;border:1px solid rgba(21,17,19,.16);border-radius:var(--r-sm);background:#fff;transition:border-color .16s var(--ease)}
 .co-form ::placeholder{color:var(--ink-3);opacity:1}
 .co-form textarea{height:auto;padding:12px 14px;resize:vertical}
 .co-form input:focus,.co-form textarea:focus{outline:none;border-color:var(--ink)}
