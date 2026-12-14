@@ -8,5 +8,6 @@ window.SUPABASE = {
 };
 
 // PayPal REST app Client ID (public). The Secret never goes in this file: it lives in Supabase > Edge Functions > Secrets.
-// Sandbox ID for testing; swap in the Live ID (and set PAYPAL_ENV=live in Supabase) to take real payments.
-window.PAYPAL = { clientId: 'BAAfVsYkSUqXL_1fueKT1sxmPrB7xgkKAAfGYboZPE86XMhDZ1pa2jM7tPL6jQVB9VeNYcrxNX0wH5aI_o' };
+// Live ID: real payments. It must match PAYPAL_CLIENT_ID and PAYPAL_ENV=live in Supabase.
+// Sandbox ID for testing: BAAfVsYkSUqXL_1fueKT1sxmPrB7xgkKAAfGYboZPE86XMhDZ1pa2jM7tPL6jQVB9VeNYcrxNX0wH5aI_o
+window.PAYPAL = { clientId: 'BAAGXanVVe9wjrGsgNRglC0KWSvfoekMikqXyCrAhabdKwHMrmq54F10d_D-B1LwESQRwZw2kzcnZX4XIU' };
