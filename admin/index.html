@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Some hosts (Vercel) serve /admin without the trailing slash, which breaks the relative links below -->
+<script>if (/\/admin$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Admin · Divine Essentials</title>
