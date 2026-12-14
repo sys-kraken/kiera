@@ -1,4 +1,4 @@
-// Divine Essentials storefront: brand catalog, bag with scent requests and order checkout
+// Divine Essentials storefront: catalog, product dialog and bag. Checkout is checkout.html
 const { name: SHOP_NAME, currency: CUR, contact } = window.SHOP;
 const P = window.PRODUCTS.map((p, i) => ({ id: 'p' + i, type: 'bottle', name: 'Any scent', ...p }));
 const byId = Object.fromEntries(P.map(p => [p.id, p]));
@@ -6,9 +6,13 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const money = n => CUR + n.toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const tint = (c, pct = 16) => `color-mix(in srgb, ${c} ${pct}%, #f7f1ea)`;
+const BLUSH = '#fbe5eb';
+const tint = (c, pct = 16) => `color-mix(in srgb, ${c} ${pct}%, #fdf0f3)`;
 const isSet = p => p.type === 'set';
 const isNamed = p => !isSet(p) && !!p.img;
+const isGear = p => p.type === 'headphones';
+// What a product is, under its name on the card
+const kindOf = p => isSet(p) ? 'Gift set' : isGear(p) ? 'Headphones' : isNamed(p) ? 'Full bottle' : 'Choose your scent';
 const label = p => isSet(p) || isNamed(p) ? `${p.brand} ${p.name}` : p.brand;
 
 /* ---------- glass bottle illustrations ---------- */
@@ -53,15 +57,23 @@ function bottleSVG(color, shape, cap, cls = '') {
 /* ---------- card art: brand wordmark on a soft tint ---------- */
 const TONES = ['#c9a06a', '#a3201f', '#4a6a95', '#e1b54a', '#7a4a2a', '#1c8f8a', '#e79aa8', '#5a2a3a', '#3a5a3a', '#8a4a22', '#263c7a', '#d88a6a'];
 const toneOf = p => { let h = 0; for (const ch of p.brand) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return TONES[h % TONES.length]; };
-const art = p => isNamed(p) ? `<img class="photo" src="images/${encodeURI(p.img)}.jpg" alt="${esc(p.brand + ' ' + p.name)}" loading="lazy">` : `<div class="mark${isSet(p) ? ' is-set' : ''}"><span class="mark-brand">${esc(p.brand)}</span>${isSet(p) ? `<span class="mark-sub">${esc(p.name)}</span>` : ''}</div>`;
+const imgSrc = img => /^https?:\/\//.test(img) ? img : `images/${encodeURI(img)}.jpg`;
+const soldOut = p => p.stock === 0;
+// Live stock from Supabase; products.js has no counts, so nothing shows there
+const stockNote = p => p.stock == null ? '' : p.stock === 0 ? 'Sold out' : p.stock <= 2 ? `Only ${p.stock} left` : `${p.stock} in stock`;
+const stockTag = p => { const t = stockNote(p); return t ? `<span class="stock${p.stock <= 2 ? ' low' : ''}">${t}</span>` : ''; };
+const inStock = (id, want) => { const p = byId[id]; return p.stock == null || want <= p.stock; };
+const art = p => p.img ? `<img class="photo" src="${esc(imgSrc(p.img))}" alt="${esc(p.brand + ' ' + p.name)}" loading="lazy">` : `<div class="mark${isSet(p) ? ' is-set' : ''}"><span class="mark-brand">${esc(p.brand)}</span>${isSet(p) ? `<span class="mark-sub">${esc(p.name)}</span>` : ''}</div>`;
 
 /* ---------- hero shelf + prices ---------- */
 // Hero shelf: five in-stock perfumes, the middle one larger
 $('.shelf').innerHTML = ['delina-exclusif', 'bleu-de-chanel-edp', 'br540-edp', 'eros-parfum', 'lv-attrape-reves']
   .map((img, i) => { const p = P.find(x => x.img === img); return `<img class="photo${i === 2 ? ' big' : ''}" src="images/${img}.jpg" alt="${esc(p ? label(p) : '')}">`; }).join('');
-const bottles = P.filter(p => !isSet(p)), sets = P.filter(isSet);
+const bottles = P.filter(p => p.type === 'bottle'), sets = P.filter(isSet);
+// Headphones filter only when there are headphones in the shop
+if (!P.some(isGear)) document.querySelectorAll('[data-f="headphones"], [data-filter="headphones"]').forEach(el => el.remove());
 const mode = arr => { const c = {}; arr.forEach(p => c[p.price] = (c[p.price] || 0) + 1); return +Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; };
-$('#p-bottle').textContent = money(mode(bottles));
+if (bottles.length) $('#p-bottle').textContent = money(mode(bottles));
 if (sets.length) $('#p-set').textContent = money(mode(sets));
 else { // no sets listed right now: hide every link, filter and price that points to them
   document.querySelectorAll('[data-filter="set"], [data-f="set"]').forEach(el => el.remove());
@@ -73,7 +85,7 @@ $('#p-count').textContent = new Set(P.map(p => p.brand)).size;
 const state = { f: 'all', q: '', sort: 'featured' };
 function visible() {
   const q = state.q.trim().toLowerCase();
-  let list = P.filter(p => state.f === 'all' || (state.f === 'set') === isSet(p));
+  let list = P.filter(p => state.f === 'all' || p.type === state.f);
   if (q) list = list.filter(p => [p.brand, p.name, p.size].join(' ').toLowerCase().includes(q));
   if (state.sort === 'brand') list = [...list].sort((a, b) => a.brand.localeCompare(b.brand) || (isSet(a) - isSet(b)));
   if (state.sort === 'low') list = [...list].sort((a, b) => a.price - b.price);
@@ -85,12 +97,13 @@ function renderGrid() {
   const list = visible();
   $('#grid').innerHTML = list.map(p => `
     <article class="card" data-id="${p.id}">
-      <div class="art${isSet(p) ? ' set' : ''}" style="background:${tint(toneOf(p), isSet(p) ? 22 : 14)}" data-open>${art(p)}${isSet(p) ? '<span class="tag">Set</span>' : ''}</div>
+      <div class="art${isSet(p) ? ' set' : ''}" style="background:${p.img ? BLUSH : tint(toneOf(p), isSet(p) ? 22 : 14)}" data-open>${art(p)}${isSet(p) ? '<span class="tag">Set</span>' : ''}</div>
       <div class="card-body">
         <span class="b">${isSet(p) || isNamed(p) ? esc(p.brand) : 'Full bottle'}</span>
         <h3 data-open>${esc(isSet(p) || isNamed(p) ? p.name : p.brand)}</h3>
-        <span class="meta">${esc(p.size)} · ${isSet(p) ? 'Scents confirmed by Kiera' : isNamed(p) ? 'Full bottle' : 'Choose your scent'}</span>
-        <div class="card-foot"><span class="price num">${money(p.price)}</span><button class="add${inBag(p.id) ? ' in' : ''}" data-open>${inBag(p.id) ? 'Add another' : 'Add to bag'}</button></div>
+        <span class="meta">${[p.size, kindOf(p)].filter((x, i, a) => x && a.indexOf(x) === i).map(esc).join(' · ')}</span>
+        ${stockTag(p)}
+        <div class="card-foot"><span class="price num">${money(p.price)}</span>${soldOut(p) ? '<button class="add" disabled>Sold out</button>' : `<button class="add${inBag(p.id) ? ' in' : ''}" data-open>${inBag(p.id) ? 'Add another' : 'Add to bag'}</button>`}</div>
       </div>
     </article>`).join('');
   $('#result-count').textContent = `${list.length} ${list.length === 1 ? 'item' : 'items'}`;
@@ -114,41 +127,60 @@ $('#grid').addEventListener('click', e => {
 const pd = $('#pd');
 function openProduct(id) {
   const p = byId[id];
-  $('.pd-art', pd).style.background = tint(toneOf(p), 20);
-  $('.pd-art', pd).innerHTML = art(p);
+  $('.pd-art', pd).style.background = p.img ? BLUSH : tint(toneOf(p), 20);
+  // More than one photo: a swipeable gallery with thumbnails
+  const pics = p.img ? [p.img, ...(p.images || [])] : [];
+  $('.pd-art', pd).innerHTML = pics.length > 1 ? `
+    <div class="pd-track">${pics.map((src, i) => `<div class="pd-slide"><img class="photo" src="${esc(imgSrc(src))}" alt="${esc(label(p))}, photo ${i + 1} of ${pics.length}"${i ? ' loading="lazy"' : ''}></div>`).join('')}</div>
+    <div class="pd-thumbs">${pics.map((src, i) => `<button type="button" data-pic="${i}" aria-label="Photo ${i + 1}"${i ? '' : ' aria-current="true"'}><img src="${esc(imgSrc(src))}" alt=""></button>`).join('')}</div>`
+    : art(p);
   $('.pd-brand', pd).textContent = isSet(p) || isNamed(p) ? p.brand : 'Full bottle';
   $('.pd-name', pd).textContent = isSet(p) || isNamed(p) ? p.name : p.brand;
-  const facts = [['Size', p.size],
-    ['How it works', isSet(p) ? 'Kiera confirms which scents are in the set before you pay' : isNamed(p) ? "Kiera confirms it's in stock before you pay" : "Tell Kiera which scent you want. She confirms it's in stock before you pay"]];
+  const facts = [['Size', p.size], ...(p.stock != null ? [['Availability', stockNote(p)]] : [])];
   $('.pd-facts', pd).innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   const f = $('.pd-scent', pd), inp = $('input', f);
   $('.pd-scent-label', pd).textContent = isSet(p) ? 'Any scent preferences? (optional)' : `Which ${p.brand} scent?`;
   inp.placeholder = isSet(p) ? 'e.g. something fresh' : 'Type the perfume name';
   inp.required = !isSet(p) && !isNamed(p); inp.value = '';
-  $('label', f).hidden = isNamed(p);
+  $('label', f).hidden = !!p.img;
   $('.pd-price', pd).textContent = money(p.price);
+  $('.pd-add', pd).disabled = soldOut(p); $('.pd-add', pd).textContent = soldOut(p) ? 'Sold out' : 'Add to bag';
   f.onsubmit = e => { e.preventDefault(); if (!f.reportValidity()) return; add(id, inp.value.trim()); pd.close(); };
   pd.showModal();
-  if (!isNamed(p)) setTimeout(() => inp.focus(), 50);
+  if (!p.img) setTimeout(() => inp.focus(), 50);
 }
 $('.x', pd).addEventListener('click', () => pd.close());
+// Gallery: thumbnails and arrow keys move the photo strip; swiping updates the thumbnails
+const showPic = i => { const t = $('.pd-track', pd); if (t) t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' }); };
+pd.addEventListener('click', e => { const b = e.target.closest('[data-pic]'); if (b) showPic(+b.dataset.pic); });
+pd.addEventListener('keydown', e => {
+  const t = $('.pd-track', pd); if (!t || !['ArrowLeft', 'ArrowRight'].includes(e.key) || e.target.matches('input')) return;
+  const n = t.children.length, i = Math.round(t.scrollLeft / t.clientWidth);
+  showPic((i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n);
+});
+pd.addEventListener('scroll', e => {
+  if (!e.target.matches?.('.pd-track')) return;
+  const i = Math.round(e.target.scrollLeft / e.target.clientWidth);
+  $$('[data-pic]', pd).forEach(b => b.toggleAttribute('aria-current', +b.dataset.pic === i));
+}, true);
 pd.addEventListener('click', e => { if (e.target === pd) pd.close(); });
 
 /* ---------- bag: one line per product + scent ---------- */
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('kc-bag-v2') || '{}'); } catch {}
-for (const k in cart) if (!byId[cart[k]?.id]) delete cart[k];
+for (const k in cart) if (!byId[cart[k]?.id] || soldOut(byId[cart[k].id])) delete cart[k];
 const save = () => { try { localStorage.setItem('kc-bag-v2', JSON.stringify(cart)); } catch {} };
 const count = () => Object.values(cart).reduce((a, l) => a + l.q, 0);
 const total = () => Object.values(cart).reduce((a, l) => a + byId[l.id].price * l.q, 0);
+const qtyOf = id => Object.values(cart).filter(l => l.id === id).reduce((a, l) => a + l.q, 0);
 function add(id, scent = '') {
+  if (!inStock(id, qtyOf(id) + 1)) return toast(soldOut(byId[id]) ? 'Sold out' : `Only ${byId[id].stock} left`);
   const key = id + '|' + scent.toLowerCase();
   cart[key] = cart[key] ? { ...cart[key], q: cart[key].q + 1 } : { id, scent, q: 1 };
   save(); refresh();
   toast(`${label(byId[id])}${scent && !isSet(byId[id]) && !isNamed(byId[id]) ? ' – ' + scent : ''} added to your bag`);
 }
-function setQty(key, q) { if (q <= 0) delete cart[key]; else cart[key].q = q; save(); refresh(); }
-const lineName = l => { const p = byId[l.id]; return isSet(p) || isNamed(p) ? `${p.brand} ${p.name}` : `${p.brand} – ${l.scent}`; };
+function setQty(key, q) { if (q > cart[key].q && !inStock(cart[key].id, qtyOf(cart[key].id) + 1)) return toast(`Only ${byId[cart[key].id].stock} left`); if (q <= 0) delete cart[key]; else cart[key].q = q; save(); refresh(); }
 const initials = b => b.split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
 function refresh() {
   const n = count();
@@ -158,7 +190,7 @@ function refresh() {
   const keys = Object.keys(cart);
   $('.bag-list').innerHTML = keys.length ? keys.map(k => { const l = cart[k], p = byId[l.id]; return `
     <div class="line" data-key="${esc(k)}">
-      <div class="thumb" style="background:${tint(toneOf(p), 30)}">${isNamed(p) ? art(p) : `<span>${esc(initials(p.brand))}</span>`}</div>
+      <div class="thumb" style="background:${p.img ? BLUSH : tint(toneOf(p), 30)}">${p.img ? art(p) : `<span>${esc(initials(p.brand))}</span>`}</div>
       <div><small>${esc(p.brand)}</small><b>${esc(isSet(p) || isNamed(p) ? p.name : l.scent)}</b><small>${esc(p.size)}${isSet(p) && l.scent ? ' · Preference: ' + esc(l.scent) : ''}</small>
         <div class="qty"><button data-q="-1" aria-label="One less">−</button><span class="num">${l.q}</span><button data-q="1" aria-label="One more">+</button></div></div>
       <span class="lp num">${money(p.price * l.q)}</span>
@@ -173,47 +205,19 @@ $('.bag-list').addEventListener('click', e => {
 });
 
 const bag = $('#bag'), scrim = $('.scrim');
-const step = s => {
-  $('.bag-list').hidden = s !== 'list';
-  $('.checkout').hidden = s !== 'form';
-  $('.bag-foot').hidden = s === 'done';
-  $('.done').hidden = s !== 'done';
-  $('.back').hidden = s !== 'form';
-  $('.go').textContent = s === 'form' ? 'Send order' : 'Checkout';
-  $('.bag-head h3').textContent = s === 'list' ? 'Your bag' : s === 'form' ? 'Checkout' : 'Thank you';
-  bag.dataset.step = s;
-};
-const openBag = () => { step('list'); bag.classList.add('open'); bag.setAttribute('aria-hidden', 'false'); scrim.hidden = false; };
+const openBag = () => { bag.classList.add('open'); bag.setAttribute('aria-hidden', 'false'); scrim.hidden = false; };
 const closeBag = () => { bag.classList.remove('open'); bag.setAttribute('aria-hidden', 'true'); scrim.hidden = true; };
 $('.cart-btn').addEventListener('click', openBag);
 $('.x', bag).addEventListener('click', closeBag);
 scrim.addEventListener('click', closeBag);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && bag.classList.contains('open')) closeBag(); });
-$('.back').addEventListener('click', () => step('list'));
+// Checkout lives on its own page; the bag is shared through localStorage
+$('.go').addEventListener('click', () => { if (count()) location.href = 'checkout.html'; });
+const show = new URLSearchParams(location.search).get('show');
+if (['bottle', 'set', 'headphones'].includes(show) && $(`.chips [data-f="${show}"]`)) setFilter(show);
+if (location.hash === '#bag') { history.replaceState(null, '', location.pathname); setTimeout(openBag, 0); }
 
-$('.go').addEventListener('click', () => {
-  if (bag.dataset.step === 'list') return step('form');
-  const form = $('.checkout');
-  if (!form.reportValidity()) return;
-  const d = Object.fromEntries(new FormData(form));
-  const lines = Object.values(cart).map(l => { const p = byId[l.id]; return `${l.q} × ${lineName(l)} (${p.size}) ${money(p.price * l.q)}${isSet(p) && l.scent ? `\n    Preference: ${l.scent}` : ''}`; });
-  const text = [`New order for ${SHOP_NAME}`, '', ...lines, '', `Total: ${money(total())}`, '',
-    `Name: ${d.Name}`, `Contact: ${d.Contact}`, d.Email ? `Email: ${d.Email}` : null, `Delivery address: ${d.Address}`,
-    d.Note ? `Note: ${d.Note}` : null, 'Agreed to the delivery and refund policy: Yes'].filter(x => x != null).join('\n');
-  $('.done .order-text').textContent = text;
-  const acts = [];
-  if (contact.email) acts.push(`<a class="btn btn-main" href="mailto:${contact.email}?subject=${encodeURIComponent('Order for ' + SHOP_NAME)}&body=${encodeURIComponent(text)}">Send by email</a>`);
-  if (contact.instagram) acts.push(`<a class="btn ${acts.length ? 'btn-quiet' : 'btn-main'}" href="https://ig.me/m/${contact.instagram}" target="_blank" rel="noopener" data-copy>Copy and open Instagram</a>`);
-  if (contact.phone) acts.push(`<a class="btn btn-quiet" href="sms:${contact.phone.replace(/[^+\d]/g, '')}?&body=${encodeURIComponent(text)}">Send by text</a>`);
-  acts.push(`<button class="btn btn-quiet" data-copy>Copy order</button>`);
-  acts.push(`<button class="btn btn-quiet" data-new>Start a new order</button>`);
-  $('.done-actions').innerHTML = acts.join('');
-  step('done');
-});
-$('.done-actions').addEventListener('click', e => {
-  if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText($('.done .order-text').textContent); toast('Order copied'); }
-  if (e.target.closest('[data-new]')) { cart = {}; save(); refresh(); $('.checkout').reset(); step('list'); closeBag(); }
-});
+const DB = window.DB || { on: false };
 
 /* ---------- customer photos ---------- */
 const photos = window.CUSTOMER_PHOTOS || [];
@@ -235,7 +239,7 @@ if (reviews.length) {
     <p class="review-by"><b>${esc(r.name)}</b>${r.bought ? ` · ${esc(r.bought)}` : ''}</p>
   </article>`).join('');
 } else {
-  $('#review-list').innerHTML = '<p class="review-empty">No reviews yet. Bought from Kiera? Be the first to leave one.</p>';
+  $('#review-list').innerHTML = '<p class="review-empty">No reviews yet. Be the first to leave one.</p>';
 }
 $('#review-product').insertAdjacentHTML('beforeend', P.map(p => `<option>${esc(label(p))}</option>`).join(''));
 
@@ -247,9 +251,22 @@ const sendButtons = (text, subject) => {
   acts.push(`<button type="button" class="btn btn-quiet" data-copy>Copy review</button>`);
   return acts.join('');
 };
-$('#review-form').addEventListener('submit', e => {
+$('#review-form').addEventListener('submit', async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(e.target));
+  if (DB.on) {
+    const btn = $('button.btn-main', e.target); btn.disabled = true;
+    try {
+      await DB.insert('reviews', { name: d.Name, rating: +d.Rating, bought: d.Bought || null, body: d.Review });
+      e.target.reset();
+      $('.review-sent p').innerHTML = "<b>Thank you!</b> Your review is in. It will show up here once Kiera has read it.";
+      $('.review-text').hidden = true; $('.review-actions').innerHTML = '';
+      $('.review-sent').hidden = false;
+      return;
+    } catch (err) { console.error('Review not saved', err); toast("Couldn't send your review online. Send it below instead"); }
+    finally { btn.disabled = false; }
+  }
+  $('.review-text').hidden = false;
   const text = [`New review for ${SHOP_NAME}`, '', `Rating: ${starStr(+d.Rating)} (${d.Rating}/5)`, `Name: ${d.Name}`,
     d.Bought ? `Bought: ${d.Bought}` : null, '', d.Review].filter(x => x != null).join('\n');
   $('.review-text').textContent = text;
@@ -261,12 +278,7 @@ $('.review-actions').addEventListener('click', e => {
   if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText($('.review-text').textContent); toast('Review copied'); }
 });
 
-/* ---------- footer contact + toast ---------- */
-const c = [];
-if (contact.instagram) c.push(`<li><a href="https://instagram.com/${contact.instagram}" target="_blank" rel="noopener">Instagram @${esc(contact.instagram)}</a></li>`);
-if (contact.email) c.push(`<li><a href="mailto:${contact.email}">${esc(contact.email)}</a></li>`);
-if (contact.phone) c.push(`<li><a href="tel:${contact.phone.replace(/[^+\d]/g, '')}" class="num">${esc(contact.phone)}</a></li>`);
-$('#contact').innerHTML = c.join('') || '<li class="muted">Order through the bag and Kiera will reach out</li>';
+/* ---------- toast ---------- */
 let tt; const toast = msg => { const t = $('.toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); };
 
 $$('.hero-text > *').forEach((el, i) => { el.classList.add('enter'); el.style.animationDelay = i * 60 + 'ms'; });

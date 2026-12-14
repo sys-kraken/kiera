@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Divine Essentials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<meta name="theme-color" content="#fae9ed">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <span class="brand"><img class="logo" src="../images/logo.png" alt="Divine Essentials" width="1300" height="468"> <small>Admin</small></span>
+    <div class="who" hidden><span class="who-email"></span><button class="link" id="set-pw">Password</button><button class="link" id="sign-out">Sign out</button></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- signed out -->
+  <section id="login" class="panel narrow" hidden>
+    <h1>Sign in</h1>
+    <p class="muted">Admins only.</p>
+    <form id="login-form">
+      <label>Email<input type="email" name="email" required autocomplete="username"></label>
+      <label>Password<input type="password" name="password" required autocomplete="current-password" minlength="8"></label>
+      <button class="btn btn-main">Sign in</button>
+    </form>
+    <button type="button" class="link forgot" id="forgot">Forgot or haven't set a password?</button>
+    <p class="note" id="login-note" hidden></p>
+  </section>
+
+  <!-- signed in, not on the admin list -->
+  <section id="denied" class="panel narrow" hidden>
+    <h1>No admin access</h1>
+    <p class="muted"><b class="denied-email"></b> isn't on the admin list. Sign in with an admin email.</p>
+  </section>
+
+  <!-- admin -->
+  <section id="app" hidden>
+    <div class="stats">
+      <div><dt>To deliver</dt><dd class="num" id="s-new">0</dd></div>
+      <div><dt>Sales</dt><dd class="num" id="s-sales">$0</dd></div>
+      <div><dt>Products live</dt><dd class="num" id="s-live">0</dd></div>
+      <div><dt>Low (2 or less) or sold out</dt><dd class="num" id="s-low">0</dd></div>
+      <div><dt>Reviews waiting</dt><dd class="num" id="s-rev">0</dd></div>
+      <div><dt>Open reports</dt><dd class="num" id="s-rep">0</dd></div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="orders" data-orders="open" aria-selected="true">To deliver <span class="pill" id="t-orders"></span></button>
+      <button role="tab" data-tab="orders" data-orders="delivered">Delivered <span class="pill" id="t-delivered"></span></button>
+      <button role="tab" data-tab="orders" data-orders="cancelled">Cancelled <span class="pill" id="t-cancelled"></span></button>
+      <button role="tab" data-tab="products">Products <span class="pill" id="t-products"></span></button>
+      <button role="tab" data-tab="reviews">Reviews <span class="pill" id="t-reviews"></span></button>
+      <button role="tab" data-tab="reports">Reports <span class="pill" id="t-reports"></span></button>
+      <button class="link refresh" id="refresh">Refresh</button>
+    </nav>
+
+    <div class="tab" id="tab-orders">
+      <div class="bar">
+        <input type="hidden" id="order-filter" value="open">
+        <input type="search" id="order-search" placeholder="Search name, contact, address, order #">
+      </div>
+      <div id="orders" class="list"></div>
+    </div>
+
+    <div class="tab" id="tab-products" hidden>
+      <div class="bar">
+        <button class="btn btn-main" id="add-product">Add product</button>
+        <input type="search" id="product-search" placeholder="Search products">
+      </div>
+      <div class="table-wrap">
+        <table class="products">
+          <thead><tr><th></th><th>Product</th><th>Size</th><th>Price</th><th>Stock</th><th>In shop</th></tr></thead>
+          <tbody id="products"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-reviews" hidden>
+      <div id="reviews" class="list"></div>
+    </div>
+
+    <div class="tab" id="tab-reports" hidden>
+      <div class="bar">
+        <select id="report-filter" aria-label="Filter reports">
+          <option value="open">Open (new, reviewing)</option>
+          <option value="all">All reports</option>
+          <option value="new">New</option><option value="reviewing">Reviewing</option><option value="resolved">Resolved</option>
+          <option value="refunded">Refunded</option><option value="declined">Declined</option>
+        </select>
+        <input type="search" id="report-search" placeholder="Search name, email, order #">
+      </div>
+      <div id="reports" class="list"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="product-dialog">
+  <form id="product-form" method="dialog">
+    <h2 class="pf-title">Add product</h2>
+    <div class="pf-grid">
+      <div class="pf-photo">
+        <div class="pf-preview"><span class="muted">No photo</span></div>
+        <div class="pf-thumbs" hidden></div>
+        <label class="btn btn-quiet file pf-add"><span class="pf-add-label">Add photos</span><input type="file" name="file" accept="image/*" multiple></label>
+        <small class="muted">Up to 8 photos. The main one shows on the shop card; tap another to make it main. A plain white background looks best.</small>
+      </div>
+      <div class="pf-fields">
+        <label>Brand<input name="brand" required maxlength="80" placeholder="Chanel"></label>
+        <label>Name<input name="name" required maxlength="120" placeholder="Bleu de Chanel Eau de Parfum"></label>
+        <label>Size<input name="size" required maxlength="40" placeholder="3.4 oz / 100 ml"></label>
+        <label>Type<select name="type"><option value="bottle">Full bottle</option><option value="set">Gift set</option><option value="headphones">Headphones</option></select></label>
+        <div class="row">
+          <label>Price ($)<input name="price" type="number" min="0" step="0.01" required></label>
+          <label>Stock<input name="stock" type="number" min="0" step="1" required></label>
+        </div>
+        <label class="check"><input type="checkbox" name="active"> Show in the shop</label>
+      </div>
+    </div>
+    <p class="note error" id="pf-error" hidden></p>
+    <div class="pf-actions">
+      <button type="button" class="btn btn-quiet btn-danger" id="pf-delete" hidden>Delete product</button>
+      <span class="pf-spacer"></span>
+      <button type="button" class="btn btn-quiet" id="pf-cancel">Cancel</button>
+      <button class="btn btn-main" id="pf-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="order-dialog" aria-label="Order details">
+  <div class="od" id="order-detail"></div>
+</dialog>
+
+<dialog id="pw-dialog">
+  <form id="pw-form" method="dialog">
+    <h2>Set a password</h2>
+    <p class="muted">Use it with your email to sign in next time. At least 8 characters.</p>
+    <label>New password<input type="password" name="pw" required minlength="8" autocomplete="new-password"></label>
+    <label>Type it again<input type="password" name="pw2" required minlength="8" autocomplete="new-password"></label>
+    <p class="note error" id="pw-error" hidden></p>
+    <div class="pf-actions">
+      <button type="button" class="btn btn-quiet" id="pw-cancel">Cancel</button>
+      <button class="btn btn-main" id="pw-save">Save password</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="../config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

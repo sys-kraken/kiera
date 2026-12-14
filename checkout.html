@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | Divine Essentials</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#fae9ed">
+</head>
+<body class="co-page">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="logo" src="images/logo.png" alt="Divine Essentials" width="1300" height="468"></a>
+    <a class="co-back" href="index.html#bag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      Back to bag
+    </a>
+  </div>
+</header>
+
+<main class="co wrap">
+  <h1 class="co-title">Checkout</h1>
+
+  <div class="co-empty" hidden>
+    <p>Your bag is empty</p>
+    <a class="btn btn-main" href="index.html#shop">Shop perfume</a>
+  </div>
+
+  <div class="co-grid" hidden>
+    <form class="co-form" id="co-form" novalidate>
+      <section class="co-sec">
+        <h2><span class="co-n">1</span>Contact</h2>
+        <div class="co-row">
+          <label>Full name<input name="name" required autocomplete="name"></label>
+        </div>
+        <div class="co-row two">
+          <label>Email<input name="email" type="email" required autocomplete="email" inputmode="email"></label>
+          <label>Phone<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+        </div>
+      </section>
+
+      <section class="co-sec">
+        <h2><span class="co-n">2</span>Delivery</h2>
+        <p class="co-hint">Delivery only. Pickups are no longer available.</p>
+        <div class="co-row">
+          <label>Street address<input name="street" required autocomplete="address-line1"></label>
+        </div>
+        <div class="co-row">
+          <label><span>Apartment, suite, unit <span class="opt">optional</span></span><input name="unit" autocomplete="address-line2"></label>
+        </div>
+        <div class="co-row three">
+          <label>City<input name="city" required autocomplete="address-level2"></label>
+          <label>State<input name="state" required autocomplete="address-level1" maxlength="20"></label>
+          <label>ZIP code<input name="zip" required autocomplete="postal-code" inputmode="numeric" maxlength="10"></label>
+        </div>
+        <div class="co-row">
+          <label><span>Order note <span class="opt">optional</span></span><textarea name="note" rows="3" placeholder="Gift message, delivery instructions, questions"></textarea></label>
+        </div>
+      </section>
+
+      <section class="co-sec">
+        <h2><span class="co-n">3</span>Payment</h2>
+        <!-- PayPal buttons will render here once a client ID is set in config.js -->
+        <div class="co-pay" id="paypal-buttons">
+          <div class="co-pay-head"><b>PayPal</b></div>
+        </div>
+        <div class="co-policy">
+          <p><b>Out of stock?</b> If a bottle sells out before your order ships, you'll be contacted to swap it or get a refund.</p>
+          <p><b>Damaged, broken or lost?</b> <a class="text-link" href="report.html" target="_blank" rel="noopener">Report it</a> within 24 hours of the time tracking shows it delivered. After 24 hours with no report, there's no refund.</p>
+          <label class="co-check"><input type="checkbox" name="agreed" required> I agree to the delivery and refund policy</label>
+        </div>
+      </section>
+
+      <p class="co-error" role="alert" hidden></p>
+      <button class="btn btn-main co-submit" type="submit">Place order</button>
+    </form>
+
+    <aside class="co-sum" aria-label="Order summary">
+      <h2>Order summary</h2>
+      <div class="co-lines"></div>
+      <dl class="co-totals">
+        <div><dt>Subtotal</dt><dd class="num" id="co-sub">$0</dd></div>
+        <div class="co-total"><dt>Total</dt><dd class="num" id="co-total">$0</dd></div>
+      </dl>
+    </aside>
+  </div>
+
+  <div class="co-done" hidden>
+    <div class="rc-intro">
+      <p class="eyebrow">Order placed</p>
+      <h2>Thank you, <span class="co-done-name"></span></h2>
+      <p class="lead co-done-text"></p>
+    </div>
+
+    <article class="receipt" id="receipt" aria-label="Receipt">
+      <header class="rc-top">
+        <img class="rc-logo" src="images/logo.png" alt="Divine Essentials" width="1300" height="468">
+        <div class="rc-meta">
+          <h3>Receipt</h3>
+          <dl>
+            <div><dt>Order</dt><dd class="num" id="rc-ref"></dd></div>
+            <div><dt>Date</dt><dd id="rc-date"></dd></div>
+            <div><dt>Status</dt><dd><span class="rc-status" id="rc-status">Paid</span></dd></div>
+          </dl>
+        </div>
+      </header>
+      <div class="rc-parties">
+        <div><h4>Billed to</h4><p id="rc-bill"></p></div>
+        <div><h4>Deliver to</h4><p id="rc-ship"></p></div>
+      </div>
+      <table class="rc-items">
+        <thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead>
+        <tbody id="rc-lines"></tbody>
+      </table>
+      <dl class="rc-totals">
+        <div><dt>Subtotal</dt><dd class="num" id="rc-sub"></dd></div>
+        <div class="rc-grand"><dt>Total paid</dt><dd class="num" id="rc-total"></dd></div>
+      </dl>
+      <p class="rc-note" id="rc-note" hidden></p>
+      <footer class="rc-foot">
+        <p><b>Damaged, broken or lost?</b> <a class="text-link" id="rc-report" href="report.html">Report it</a> within 24 hours of the time tracking shows it delivered. After 24 hours with no report, there's no refund.</p>
+      </footer>
+    </article>
+
+    <div class="co-done-actions">
+      <button class="btn btn-main" type="button" data-pdf>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+        Download receipt
+      </button>
+      <button class="btn btn-quiet" type="button" data-copy hidden>Copy order</button>
+      <a class="btn btn-quiet" href="index.html">Back to the shop</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot" id="site-foot"></footer>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script src="products.js"></script>
+<script src="config.js"></script>
+<script src="footer.js"></script>
+<script src="db.js" data-app="checkout.js"></script>
+</body>
+</html>

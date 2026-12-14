@@ -1,0 +1,214 @@
+// Divine Essentials checkout page. Reads the bag the shop saved in localStorage,
+// saves the order to Supabase (prices and stock are checked again in the database),
+// and leaves a slot (#paypal-buttons) for PayPal once it is switched on.
+const { name: SHOP_NAME, currency: CUR } = window.SHOP;
+const P = window.PRODUCTS.map((p, i) => ({ id: 'p' + i, type: 'bottle', name: 'Any scent', ...p }));
+const byId = Object.fromEntries(P.map(p => [p.id, p]));
+const $ = (s, el = document) => el.querySelector(s);
+const money = n => CUR + n.toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const imgSrc = img => /^https?:\/\//.test(img) ? img : `images/${encodeURI(img)}.jpg`;
+const named = p => p.type === 'set' || !!p.img;
+const lineName = l => { const p = byId[l.id]; return named(p) ? `${p.brand} ${p.name}` : `${p.brand} – ${l.scent}`; };
+const DB = window.DB || { on: false };
+const BAG_KEY = 'kc-bag-v2';
+
+let cart = {}, orderId = null;
+try { cart = JSON.parse(localStorage.getItem(BAG_KEY) || '{}'); } catch {}
+for (const k in cart) if (!byId[cart[k]?.id] || byId[cart[k].id].stock === 0) delete cart[k];
+const save = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(cart)); } catch {} };
+const total = () => Object.values(cart).reduce((a, l) => a + byId[l.id].price * l.q, 0);
+const qtyOf = id => Object.values(cart).filter(l => l.id === id).reduce((a, l) => a + l.q, 0);
+
+let tt; const toast = msg => { const t = $('.toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200); };
+
+function render() {
+  const keys = Object.keys(cart);
+  $('.co-empty').hidden = keys.length > 0;
+  $('.co-grid').hidden = !keys.length;
+  $('.co-lines').innerHTML = keys.map(k => { const l = cart[k], p = byId[l.id]; return `
+    <div class="co-line" data-key="${esc(k)}">
+      <div class="co-thumb">${p.img ? `<img src="${esc(imgSrc(p.img))}" alt="">` : ''}</div>
+      <div class="co-info">
+        <small>${esc(p.brand)}</small>
+        <b>${esc(named(p) ? p.name : l.scent)}</b>
+        <small>${esc(p.size)}${p.stock != null && p.stock <= 2 ? ` · Only ${p.stock} left` : ''}</small>
+        <div class="qty"><button type="button" data-q="-1" aria-label="One less">−</button><span class="num">${l.q}</span><button type="button" data-q="1" aria-label="One more">+</button></div>
+      </div>
+      <span class="co-lp num">${money(p.price * l.q)}</span>
+    </div>`; }).join('');
+  $('#co-sub').textContent = money(total());
+  $('#co-total').textContent = money(total());
+  $('.co-submit').textContent = `Place order · ${money(total())}`;
+}
+
+$('.co-lines').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  const key = b.closest('.co-line').dataset.key, l = cart[key], p = byId[l.id], up = +b.dataset.q > 0;
+  if (up && p.stock != null && qtyOf(l.id) + 1 > p.stock) return toast(`Only ${p.stock} left`);
+  l.q += +b.dataset.q; if (l.q <= 0) delete cart[key];
+  save(); render();
+});
+
+const form = $('#co-form');
+const showError = msg => { const el = $('.co-error'); el.textContent = msg; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  showError('');
+  if (!Object.keys(cart).length) return render();
+  if (!form.checkValidity()) {
+    form.classList.add('tried');
+    const bad = form.querySelector(':invalid'); bad?.focus();
+    return showError(bad?.type === 'checkbox' ? 'Please agree to the delivery and refund policy' : 'Please fill in the highlighted fields');
+  }
+  const d = Object.fromEntries(new FormData(form));
+  const address = [d.street, d.unit, `${d.city}, ${d.state} ${d.zip}`].filter(Boolean).join(', ');
+  const lines = Object.values(cart);
+  const btn = $('.co-submit'); btn.disabled = true; btn.textContent = 'Placing order…';
+
+  let ref = null;
+  if (DB.on && lines.every(l => byId[l.id].dbId)) {
+    // Same id on a retry: if the first try did arrive, the database answers 409 instead of making a second order
+    const id = orderId ??= crypto.randomUUID ? crypto.randomUUID() : null;
+    try {
+      await DB.insert('orders', { ...(id && { id }), name: d.name, contact: d.phone, email: d.email, address,
+        note: d.note || null, agreed: true, total: total(),
+        items: lines.map(l => ({ product_id: byId[l.id].dbId, qty: l.q, scent: l.scent || '' })) });
+      ref = id ? id.slice(0, 8).toUpperCase() : 'SENT';
+    } catch (err) {
+      if (id && /^409\b/.test(err.message || '')) ref = id.slice(0, 8).toUpperCase(); else {
+      console.error('Order not saved', err);
+      btn.disabled = false; render();
+      const m = /Only \d+ left of [^"}]+|is not available/.exec(err.message || '');
+      return showError(m ? (m[0].startsWith('Only') ? `${m[0]}. Please lower the quantity and try again.` : 'A bottle in your bag just sold out. Please remove it and try again.')
+        : "Your order couldn't be placed. Check your connection and try again.");
+      }
+    }
+  }
+
+  const when = new Date();
+  R = {
+    ref: ref && ref !== 'SENT' ? ref : null, sent: !!ref, date: when.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+    name: d.name.trim(), email: d.email.trim(), phone: d.phone.trim(), address: [d.street, d.unit].filter(Boolean).join(', '),
+    cityLine: `${d.city}, ${d.state} ${d.zip}`, note: d.note?.trim() || '', total: total(),
+    lines: lines.map(l => { const p = byId[l.id]; return { brand: p.brand, name: named(p) ? p.name : l.scent, size: p.size, set: p.type === 'set', img: p.img, qty: l.q, price: p.price }; }),
+  };
+  R.text = [`Order for ${SHOP_NAME}`, R.ref ? `Order #${R.ref}` : null, R.date, '',
+    ...R.lines.map(l => `${l.qty} × ${l.brand} ${l.name} (${l.size}) ${money(l.price * l.qty)}`), '',
+    `Total: ${money(R.total)}`, '', `Name: ${R.name}`, `Email: ${R.email}`, `Phone: ${R.phone}`,
+    `Deliver to: ${R.address}, ${R.cityLine}`, R.note ? `Note: ${R.note}` : null].filter(x => x != null).join('\n');
+  showReceipt();
+  window.scrollTo({ top: 0 });
+  if (ref) { cart = {}; save(); }
+});
+
+/* ---------- receipt: on screen, and as a PDF download ---------- */
+let R = null;
+function showReceipt() {
+  $('.co-done-name').textContent = R.name.split(' ')[0];
+  $('.co-done-text').textContent = R.sent
+    ? `Your order${R.ref ? ` #${R.ref}` : ''} is in. Thank you! Your receipt is below.`
+    : "Online ordering is offline right now. Copy your order and send it to Kiera.";
+  $('#rc-ref').textContent = R.ref ? '#' + R.ref : '—';
+  $('#rc-date').textContent = R.date;
+  $('#rc-status').textContent = R.sent ? 'Paid' : 'Not sent';
+  $('#rc-bill').innerHTML = [R.name, R.email, R.phone].map(esc).join('<br>');
+  $('#rc-ship').innerHTML = [R.name, R.address, R.cityLine].map(esc).join('<br>');
+  $('#rc-lines').innerHTML = R.lines.map(l => `<tr>
+    <td><div class="rc-item">${l.img ? `<span class="rc-thumb"><img src="${esc(imgSrc(l.img))}" alt=""></span>` : ''}<div><small>${esc(l.brand)}</small><b>${esc(l.name)}</b><small>${esc(l.size)}${l.set && l.size !== 'Gift set' ? ' · Gift set' : ''}</small></div></div></td>
+    <td class="r num">${l.qty}</td><td class="r num">${money(l.price)}</td><td class="r num">${money(l.price * l.qty)}</td></tr>`).join('');
+  $('#rc-sub').textContent = money(R.total);
+  $('#rc-total').textContent = money(R.total);
+  $('#rc-note').hidden = !R.note; $('#rc-note').innerHTML = R.note ? `<b>Your note.</b> ${esc(R.note)}` : '';
+  $('#rc-report').href = 'report.html' + (R.ref ? '?order=' + R.ref : '');
+  $('[data-copy]').hidden = R.sent;
+  $('.co-grid').hidden = true; $('.co-empty').hidden = true; $('.co-title').hidden = true; $('.co-done').hidden = false;
+}
+
+const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); });
+const loadImage = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+async function downloadPDF() {
+  if (!window.jspdf) await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 48, R_ = W - M;
+  const INK = [21, 17, 19], MUTED = [124, 107, 114], ROSE = [184, 52, 95], BLUSH = [251, 229, 235], LINE = [232, 214, 220];
+  const color = c => doc.setTextColor(...c);
+  let y = M;
+
+  // header: logo left, receipt details right
+  try { const logo = await loadImage('images/logo.png'); doc.addImage(logo, 'PNG', M, y - 6, 170, 170 * logo.naturalHeight / logo.naturalWidth); } catch {}
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(22); color(INK); doc.text('Receipt', R_, y + 12, { align: 'right' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+  [['Order', R.ref ? '#' + R.ref : '-'], ['Date', R.date], ['Status', R.sent ? 'Paid' : 'Not sent']].forEach(([k, v], i) => {
+    const yy = y + 34 + i * 15; color(MUTED); doc.text(k, R_ - 120, yy); color(i === 2 ? (R.sent ? [47, 107, 74] : ROSE) : INK); doc.text(v, R_, yy, { align: 'right' });
+  });
+  y += 100;
+  doc.setDrawColor(...ROSE); doc.setLineWidth(1.2); doc.line(M, y, R_, y); y += 28;
+
+  // billed to / deliver to
+  const col2 = M + (R_ - M) / 2;
+  const block = (x, title, lines) => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); color(ROSE); doc.text(title.toUpperCase(), x, y);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(11); color(INK);
+    let yy = y + 18; lines.forEach(t => doc.splitTextToSize(t, (R_ - M) / 2 - 16).forEach(s => { doc.text(s, x, yy); yy += 15; }));
+    return yy;
+  };
+  y = Math.max(block(M, 'Billed to', [R.name, R.email, R.phone]), block(col2, 'Deliver to', [R.name, R.address, R.cityLine])) + 16;
+
+  // items table
+  const cQty = R_ - 170, cPrice = R_ - 90;
+  doc.setFillColor(...BLUSH); doc.rect(M, y, R_ - M, 26, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9); color(INK);
+  doc.text('ITEM', M + 10, y + 17); doc.text('QTY', cQty, y + 17, { align: 'right' }); doc.text('PRICE', cPrice, y + 17, { align: 'right' }); doc.text('AMOUNT', R_ - 10, y + 17, { align: 'right' });
+  y += 26;
+  R.lines.forEach(l => {
+    if (y > H - 200) { doc.addPage(); y = M; }
+    const nameLines = doc.setFont('helvetica', 'bold').setFontSize(11).splitTextToSize(l.name, cQty - M - 60);
+    const rowH = 22 + nameLines.length * 14 + 14;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); color(MUTED); doc.text(l.brand, M + 10, y + 18);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); color(INK); nameLines.forEach((s, i) => doc.text(s, M + 10, y + 33 + i * 14));
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); color(MUTED); doc.text(l.size + (l.set && l.size !== 'Gift set' ? '  ·  Gift set' : ''), M + 10, y + 33 + nameLines.length * 14);
+    doc.setFontSize(11); color(INK);
+    doc.text(String(l.qty), cQty, y + 26, { align: 'right' }); doc.text(money(l.price), cPrice, y + 26, { align: 'right' }); doc.text(money(l.price * l.qty), R_ - 10, y + 26, { align: 'right' });
+    y += rowH; doc.setDrawColor(...LINE); doc.setLineWidth(.6); doc.line(M, y, R_, y);
+  });
+
+  // totals
+  y += 22; doc.setFontSize(11); color(MUTED); doc.text('Subtotal', cPrice - 40, y); color(INK); doc.text(money(R.total), R_ - 10, y, { align: 'right' });
+  y += 12; doc.setDrawColor(...INK); doc.setLineWidth(.8); doc.line(cPrice - 40, y, R_, y);
+  y += 22; doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text('Total paid', cPrice - 40, y); doc.text(money(R.total), R_ - 10, y, { align: 'right' });
+  y += 36;
+
+  if (R.note) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); color(ROSE); doc.text('YOUR NOTE', M, y); y += 15;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); color(INK);
+    doc.splitTextToSize(R.note, R_ - M).forEach(s => { doc.text(s, M, y); y += 13; }); y += 12;
+  }
+
+  // footer: payment + damage policy
+  const reportUrl = new URL('report.html' + (R.ref ? '?order=' + R.ref : ''), location.href).href;
+  let fy = Math.max(y + 8, H - 132);
+  doc.setDrawColor(...LINE); doc.line(M, fy, R_, fy); fy += 20;
+  doc.setFontSize(9); color(MUTED);
+  const para = (t) => doc.splitTextToSize(t, R_ - M).forEach(s => { doc.text(s, M, fy); fy += 12; });
+  para("Damaged, broken or lost? Report it within 24 hours of the time tracking shows it delivered. After 24 hours with no report, there's no refund.");
+  color(ROSE); doc.textWithLink('Report a problem: ' + reportUrl, M, fy, { url: reportUrl }); fy += 18;
+  color(MUTED); doc.setFontSize(8);
+  doc.text(`Divine Essentials · Brand names are used only to describe each bottle. Divine Essentials isn't affiliated with any fragrance house.`, M, fy);
+
+  doc.save(`Divine-Essentials-receipt${R.ref ? '-' + R.ref : ''}.pdf`);
+}
+
+$('.co-done').addEventListener('click', async e => {
+  if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText(R.text); toast('Order copied'); }
+  const b = e.target.closest('[data-pdf]');
+  if (b) {
+    b.disabled = true;
+    try { await downloadPDF(); } catch (err) { console.error(err); toast("Couldn't make the PDF. Check your connection and try again"); }
+    finally { b.disabled = false; }
+  }
+});
+
+render();

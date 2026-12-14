@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a problem | Divine Essentials</title>
+<meta name="description" content="Order arrived damaged, broken or didn't arrive? Report it within 24 hours of delivery.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#fae9ed">
+</head>
+<body class="co-page">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="logo" src="images/logo.png" alt="Divine Essentials" width="1300" height="468"></a>
+    <a class="co-back" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      <span>Back to the shop</span>
+    </a>
+  </div>
+</header>
+
+<main class="co wrap rp">
+  <div class="rp-intro">
+    <p class="eyebrow">Damaged, broken or lost</p>
+    <h1 class="co-title">Report a problem</h1>
+    <div class="rp-rule">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <p>Report it within 24 hours of the time tracking shows it delivered. After 24 hours with no report, there's no refund.</p>
+    </div>
+  </div>
+
+  <form class="co-form rp-form" id="rp-form" novalidate>
+    <section class="co-sec">
+      <h2><span class="co-n">1</span>Your order</h2>
+      <div class="co-row two">
+        <label>Order number<input name="order_ref" required maxlength="40" autocomplete="off" placeholder="e.g. 8DA0C8C4"></label>
+        <label>When tracking showed it delivered<input name="delivered_at" type="datetime-local" required></label>
+      </div>
+      <p class="rp-late" hidden>That's more than 24 hours ago. Under the refund policy, late reports aren't eligible for a refund, but you can still send it.</p>
+      <div class="co-row">
+        <label>Full name<input name="name" required maxlength="120" autocomplete="name"></label>
+      </div>
+      <div class="co-row two">
+        <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email" inputmode="email"></label>
+        <label><span>Phone <span class="opt">optional</span></span><input name="phone" type="tel" maxlength="40" autocomplete="tel" inputmode="tel"></label>
+      </div>
+    </section>
+
+    <section class="co-sec">
+      <h2><span class="co-n">2</span>What happened</h2>
+      <div class="rp-issues" role="radiogroup" aria-label="What happened">
+        <label class="rp-issue"><input type="radio" name="issue" value="damaged" required><span>Box or bottle damaged</span></label>
+        <label class="rp-issue"><input type="radio" name="issue" value="broken"><span>Bottle broken or leaking</span></label>
+        <label class="rp-issue"><input type="radio" name="issue" value="lost"><span>Shows delivered, never arrived</span></label>
+        <label class="rp-issue"><input type="radio" name="issue" value="wrong"><span>Wrong bottle</span></label>
+        <label class="rp-issue"><input type="radio" name="issue" value="missing"><span>Something missing</span></label>
+        <label class="rp-issue"><input type="radio" name="issue" value="other"><span>Something else</span></label>
+      </div>
+      <div class="co-row">
+        <label>Tell us what happened<textarea name="details" rows="4" required maxlength="4000" placeholder="Which bottle, what you found when you opened the package"></textarea></label>
+      </div>
+    </section>
+
+    <section class="co-sec">
+      <h2><span class="co-n">3</span>Photos</h2>
+      <p class="rp-help">Add up to 4 photos of the package and the bottle. For damage, photos are needed to process a refund.</p>
+      <div class="rp-photos" id="rp-photos"></div>
+      <label class="btn btn-quiet rp-add">Add photos<input type="file" accept="image/*" multiple hidden id="rp-file"></label>
+    </section>
+
+    <p class="co-error" role="alert" hidden></p>
+    <button class="btn btn-main co-submit" type="submit">Send report</button>
+  </form>
+
+  <div class="co-done rp-done" hidden>
+    <p class="eyebrow">Report sent</p>
+    <h2>Thank you, <span class="rp-done-name"></span></h2>
+    <p class="lead">Your report for order <b class="rp-done-order"></b> is in. You'll hear back by email<span class="rp-done-phone"></span> about next steps.</p>
+    <div class="co-done-actions"><a class="btn btn-main" href="index.html">Back to the shop</a></div>
+  </div>
+</main>
+
+<footer class="site-foot" id="site-foot"></footer>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script src="products.js"></script>
+<script src="config.js"></script>
+<script src="footer.js"></script>
+<script src="db.js" data-app="report.js"></script>
+</body>
+</html>

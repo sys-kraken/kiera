@@ -8,12 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#fae9ed">
+
 </head>
 <body>
 <p class="announce">Delivery only. I no longer do pickups. <a href="#delivered">Read more</a></p>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#">Divine Essentials</a>
+    <a class="brand" href="#"><img class="logo" src="images/logo.png" alt="Divine Essentials" width="1300" height="468"></a>
     <nav class="nav" aria-label="Main">
       <a href="#shop">Shop</a>
       <a href="#shop" data-filter="set">Sets</a>
@@ -34,7 +38,7 @@
       <div class="hero-text">
         <p class="eyebrow">From my shelf to yours</p>
         <h1>Designer perfume, <i>priced to move</i></h1>
-        <p class="lead">Baccarat Rouge 540, Bleu de Chanel, Delina Exclusif, Louis Vuitton, Bond No. 9 and more. Pick your bottle and I'll confirm it's in stock.</p>
+        <p class="lead">Baccarat Rouge 540, Bleu de Chanel, Delina Exclusif, Louis Vuitton, Bond No. 9 and more. Every bottle shows what's in stock right now.</p>
         <div class="cta"><a href="#shop" class="btn btn-main">Shop the collection</a><a href="#shop" class="btn btn-quiet" data-filter="set">See the sets</a></div>
         <dl class="prices">
           <div><dt>Full bottles</dt><dd class="num" id="p-bottle">$75</dd></div>
@@ -57,9 +61,10 @@
           <button data-f="all" class="on">All</button>
           <button data-f="bottle">Full bottles</button>
           <button data-f="set">Sets</button>
+          <button data-f="headphones">Headphones</button>
         </div>
         <div class="tools-right">
-          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input type="search" placeholder="Search perfume" aria-label="Search perfume"></label>
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input type="search" placeholder="Search" aria-label="Search products"></label>
           <select aria-label="Sort">
             <option value="featured">Featured</option>
             <option value="brand">Brand A–Z</option>
@@ -94,7 +99,7 @@
       </ol>
       <div class="policies" id="policies">
         <div><h3>If something is out of stock</h3><p>I'll contact you to let you know. We can swap it for another bottle, or I'll refund you for it.</p></div>
-        <div><h3>Damaged, broken or lost</h3><p>Report it within 24 hours of the time tracking shows your order delivered. If there's no report within those 24 hours, there's no refund.</p></div>
+        <div><h3>Damaged, broken or lost</h3><p>Report it within 24 hours of the time tracking shows your order delivered. If there's no report within those 24 hours, there's no refund.</p><p><a class="text-link" href="report.html">Report a problem</a></p></div>
       </div>
     </div>
   </section>
@@ -142,20 +147,14 @@
         <details><summary>Are the bottles new</summary><p>Most are sealed in the box. A few have been opened or tested. Ask about any bottle and I'll send photos before you pay.</p></details>
         <details><summary>How do I get my order</summary><p>Delivery only. I no longer do pickups. Add your address at checkout and we'll sort out the details when I confirm your order.</p></details>
         <details><summary>What if a bottle is out of stock</summary><p>I'll contact you to let you know. We can switch it for something else, or I'll refund you for it.</p></details>
-        <details><summary>What if my order arrives damaged or gets lost</summary><p>Report it within 24 hours of the time tracking shows it delivered. If nothing is reported within those 24 hours, there's no refund.</p></details>
+        <details><summary>What if my order arrives damaged or gets lost</summary><p>Report it within 24 hours of the time tracking shows it delivered, using the <a class="text-link" href="report.html">report form</a>. If nothing is reported within those 24 hours, there's no refund.</p></details>
         <details><summary>Can I hold a bottle</summary><p>Send your order and mention it in the note. I'll keep it for you while we arrange payment.</p></details>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span class="brand">Divine Essentials</span>
-    <ul class="contact" id="contact"></ul>
-    <p class="muted">Brand names are used only to describe each bottle. Divine Essentials isn't affiliated with any fragrance house.</p>
-  </div>
-</footer>
+<footer class="site-foot" id="site-foot"></footer>
 
 <!-- Product detail -->
 <dialog class="pd" id="pd">
@@ -172,37 +171,16 @@
   </div>
 </dialog>
 
-<!-- Bag and checkout -->
+<!-- Bag (checkout is checkout.html) -->
 <aside class="bag" id="bag" aria-label="Your bag" aria-hidden="true">
   <div class="bag-head">
     <h3>Your bag</h3>
     <button class="x" aria-label="Close bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="bag-list"></div>
-  <form class="checkout" hidden>
-    <h4>Your details</h4>
-    <label>Name<input name="Name" required autocomplete="name"></label>
-    <label>Phone or Instagram<input name="Contact" required placeholder="So I can confirm your order"></label>
-    <label>Email<input name="Email" type="email" autocomplete="email"></label>
-    <label>Delivery address<textarea name="Address" rows="2" required autocomplete="street-address" placeholder="Street, city, ZIP"></textarea></label>
-    <p class="form-note">Delivery only. Pickups are no longer available.</p>
-    <label>Note<textarea name="Note" rows="2" placeholder="Questions, photos you'd like to see, holds"></textarea></label>
-    <div class="policy-box">
-      <p><b>If a bottle is out of stock</b>, I'll contact you so we can swap it for something else or refund it.</p>
-      <p><b>Damaged, broken or lost?</b> Report it within 24 hours of the time tracking shows it delivered. After 24 hours with no report, there's no refund.</p>
-      <label class="check"><input type="checkbox" name="Agreed" value="Yes" required> I understand the delivery and refund policy</label>
-    </div>
-  </form>
   <div class="bag-foot">
     <div class="total"><span>Total</span><b class="num">$0</b></div>
     <button class="btn btn-main go">Checkout</button>
-    <button class="btn btn-quiet back" hidden>Back to bag</button>
-  </div>
-  <div class="done" hidden>
-    <h3>Order ready to send</h3>
-    <p class="muted">Send it to Kiera and she'll message you to confirm.</p>
-    <pre class="order-text"></pre>
-    <div class="done-actions"></div>
   </div>
 </aside>
 <div class="scrim" hidden></div>
@@ -210,6 +188,8 @@
 
 <script src="products.js"></script>
 <script src="reviews.js"></script>
-<script src="app.js"></script>
+<script src="config.js"></script>
+<script src="footer.js"></script>
+<script src="db.js"></script>
 </body>
 </html>
