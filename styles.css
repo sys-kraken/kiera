@@ -347,9 +347,6 @@ input[type=radio]{accent-color:var(--rouge)}
 .co-sec h2{display:flex;align-items:center;gap:12px;font-size:28px}
 .co-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:600 13px/1 var(--sans)}
 .co-hint{font-size:14px;color:var(--rouge);margin-top:-4px}
-.co-ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.co-ways b{display:block;font-weight:600}
-.co-ways small{display:block;font-size:13px;font-weight:400;color:var(--ink-3)}
 .co-address{display:grid;gap:16px}
 .co-address[hidden]{display:none}
 .co-row{display:grid;gap:16px}

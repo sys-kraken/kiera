@@ -19,8 +19,7 @@ try { cart = JSON.parse(localStorage.getItem(BAG_KEY) || '{}'); } catch {}
 for (const k in cart) if (!byId[cart[k]?.id] || byId[cart[k].id].stock === 0) delete cart[k];
 const save = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(cart)); } catch {} };
 const subtotal = () => Object.values(cart).reduce((a, l) => a + byId[l.id].price * l.q, 0);
-const isPickup = () => document.querySelector('input[name="fulfilment"]:checked')?.value === 'pickup';
-const fee = () => isPickup() ? 0 : Math.round(subtotal() * FEE_RATE * 100) / 100;
+const fee = () => Math.round(subtotal() * FEE_RATE * 100) / 100;
 const total = () => subtotal() + fee();
 const qtyOf = id => Object.values(cart).filter(l => l.id === id).reduce((a, l) => a + l.q, 0);
 
@@ -42,8 +41,7 @@ function render() {
       <span class="co-lp num">${money(p.price * l.q)}</span>
     </div>`; }).join('');
   $('#co-sub').textContent = money(subtotal());
-  $('#co-fee-label').textContent = isPickup() ? 'Pickup' : 'Delivery fee (8%)';
-  $('#co-fee').textContent = isPickup() ? 'Free' : money(fee());
+  $('#co-fee').textContent = money(fee());
   $('#co-total').textContent = money(total());
   $('.co-submit').textContent = `Place order · ${money(total())}`;
 }
@@ -57,16 +55,7 @@ $('.co-lines').addEventListener('click', e => {
 });
 
 const form = $('#co-form');
-// Pickup: no address needed and no delivery fee
-const syncWay = () => {
-  const pick = isPickup();
-  $('.co-address').hidden = pick; $('.co-pickup-hint').hidden = !pick;
-  form.querySelectorAll('.co-address [required], .co-address [data-req]').forEach(i => {
-    if (pick) { if (i.required) i.dataset.req = '1'; i.required = false; } else if (i.dataset.req) i.required = true;
-  });
-  render();
-};
-form.querySelectorAll('input[name="fulfilment"]').forEach(r => r.addEventListener('change', syncWay));
+
 const showError = msg => { const el = $('.co-error'); el.textContent = msg; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 
 form.addEventListener('submit', async e => {
@@ -79,8 +68,7 @@ form.addEventListener('submit', async e => {
     return showError(bad?.type === 'checkbox' ? 'Please agree to the delivery and refund policy' : 'Please fill in the highlighted fields');
   }
   const d = Object.fromEntries(new FormData(form));
-  const pickup = d.fulfilment === 'pickup';
-  const address = pickup ? 'Pickup' : [d.street, d.unit, `${d.city}, ${d.state} ${d.zip}`].filter(Boolean).join(', ');
+  const address = [d.street, d.unit, `${d.city}, ${d.state} ${d.zip}`].filter(Boolean).join(', ');
   const lines = Object.values(cart);
   const btn = $('.co-submit'); btn.disabled = true; btn.textContent = 'Placing order…';
 
@@ -90,7 +78,7 @@ form.addEventListener('submit', async e => {
     const id = orderId ??= crypto.randomUUID ? crypto.randomUUID() : null;
     try {
       await DB.insert('orders', { ...(id && { id }), name: d.name, contact: d.phone, email: d.email, address,
-        note: d.note || null, agreed: true, total: total(), fulfilment: pickup ? 'pickup' : 'delivery',
+        note: d.note || null, agreed: true, total: total(),
         items: lines.map(l => ({ product_id: byId[l.id].dbId, qty: l.q, scent: l.scent || '' })) });
       ref = id ? id.slice(0, 8).toUpperCase() : 'SENT';
     } catch (err) {
@@ -107,17 +95,17 @@ form.addEventListener('submit', async e => {
   const when = new Date();
   R = {
     ref: ref && ref !== 'SENT' ? ref : null, sent: !!ref, date: when.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-    name: d.name.trim(), email: d.email.trim(), phone: d.phone.trim(), pickup,
-    address: pickup ? 'Pickup' : [d.street, d.unit].filter(Boolean).join(', '),
-    cityLine: pickup ? "I'll contact you to set a time and place" : `${d.city}, ${d.state} ${d.zip}`, note: d.note?.trim() || '',
+    name: d.name.trim(), email: d.email.trim(), phone: d.phone.trim(),
+    address: [d.street, d.unit].filter(Boolean).join(', '),
+    cityLine: `${d.city}, ${d.state} ${d.zip}`, note: d.note?.trim() || '',
     subtotal: subtotal(), fee: fee(), total: total(),
     lines: lines.map(l => { const p = byId[l.id]; return { brand: p.brand, name: named(p) ? p.name : l.scent, size: p.size, set: p.type === 'set', img: p.img, qty: l.q, price: p.price }; }),
   };
   R.text = [`Order for ${SHOP_NAME}`, R.ref ? `Order #${R.ref}` : null, R.date, '',
     ...R.lines.map(l => `${l.qty} × ${l.brand} ${l.name} (${l.size}) ${money(l.price * l.qty)}`), '',
-    `Subtotal: ${money(R.subtotal)}`, R.pickup ? 'Pickup: free' : `Delivery fee (8%): ${money(R.fee)}`, `Total: ${money(R.total)}`, '',
+    `Subtotal: ${money(R.subtotal)}`, `Delivery fee (8%): ${money(R.fee)}`, `Total: ${money(R.total)}`, '',
     `Name: ${R.name}`, `Email: ${R.email}`, `Phone: ${R.phone}`,
-    R.pickup ? 'Pickup (time and place to be arranged)' : `Deliver to: ${R.address}, ${R.cityLine}`, R.note ? `Note: ${R.note}` : null].filter(x => x != null).join('\n');
+    `Deliver to: ${R.address}, ${R.cityLine}`, R.note ? `Note: ${R.note}` : null].filter(x => x != null).join('\n');
   showReceipt();
   window.scrollTo({ top: 0 });
   if (ref) { cart = {}; save(); }
@@ -134,14 +122,12 @@ function showReceipt() {
   $('#rc-date').textContent = R.date;
   $('#rc-status').textContent = R.sent ? 'Paid' : 'Not sent';
   $('#rc-bill').innerHTML = [R.name, R.email, R.phone].map(esc).join('<br>');
-  $('#rc-ship-h').textContent = R.pickup ? 'Pickup' : 'Deliver to';
-  $('#rc-ship').innerHTML = (R.pickup ? [R.name, R.cityLine] : [R.name, R.address, R.cityLine]).map(esc).join('<br>');
+  $('#rc-ship').innerHTML = [R.name, R.address, R.cityLine].map(esc).join('<br>');
   $('#rc-lines').innerHTML = R.lines.map(l => `<tr>
     <td><div class="rc-item">${l.img ? `<span class="rc-thumb"><img src="${esc(imgSrc(l.img))}" alt=""></span>` : ''}<div><small>${esc(l.brand)}</small><b>${esc(l.name)}</b><small>${esc(l.size)}${l.set && l.size !== 'Gift set' ? ' · Gift set' : ''}</small></div></div></td>
     <td class="r num">${l.qty}</td><td class="r num">${money(l.price)}</td><td class="r num">${money(l.price * l.qty)}</td></tr>`).join('');
   $('#rc-sub').textContent = money(R.subtotal);
-  $('#rc-fee-label').textContent = R.pickup ? 'Pickup' : 'Delivery fee (8%)';
-  $('#rc-fee').textContent = R.pickup ? 'Free' : money(R.fee);
+  $('#rc-fee').textContent = money(R.fee);
   $('#rc-total').textContent = money(R.total);
   $('#rc-note').hidden = !R.note; $('#rc-note').innerHTML = R.note ? `<b>Your note.</b> ${esc(R.note)}` : '';
   $('#rc-report').href = 'report.html' + (R.ref ? '?order=' + R.ref : '');
@@ -178,7 +164,7 @@ async function downloadPDF() {
     let yy = y + 18; lines.forEach(t => doc.splitTextToSize(t, (R_ - M) / 2 - 16).forEach(s => { doc.text(s, x, yy); yy += 15; }));
     return yy;
   };
-  y = Math.max(block(M, 'Billed to', [R.name, R.email, R.phone]), block(col2, R.pickup ? 'Pickup' : 'Deliver to', R.pickup ? [R.name, R.cityLine] : [R.name, R.address, R.cityLine])) + 16;
+  y = Math.max(block(M, 'Billed to', [R.name, R.email, R.phone]), block(col2, 'Deliver to', [R.name, R.address, R.cityLine])) + 16;
 
   // items table
   const cQty = R_ - 170, cPrice = R_ - 90;
@@ -200,7 +186,7 @@ async function downloadPDF() {
 
   // totals
   y += 22; doc.setFontSize(11); color(MUTED); doc.text('Subtotal', cPrice - 40, y); color(INK); doc.text(money(R.subtotal), R_ - 10, y, { align: 'right' });
-  y += 18; color(MUTED); doc.text(R.pickup ? 'Pickup' : 'Delivery fee (8%)', cPrice - 40, y); color(INK); doc.text(R.pickup ? 'Free' : money(R.fee), R_ - 10, y, { align: 'right' });
+  y += 18; color(MUTED); doc.text('Delivery fee (8%)', cPrice - 40, y); color(INK); doc.text(money(R.fee), R_ - 10, y, { align: 'right' });
   y += 12; doc.setDrawColor(...INK); doc.setLineWidth(.8); doc.line(cPrice - 40, y, R_, y);
   y += 22; doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text('Total paid', cPrice - 40, y); doc.text(money(R.total), R_ - 10, y, { align: 'right' });
   y += 36;

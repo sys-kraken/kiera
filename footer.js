@@ -28,7 +28,7 @@
   <div class="wrap foot-top">
     <div class="foot-brand">
       <a href="${home || '#'}"><img src="images/logo-light.png" alt="Divine Essentials" width="1300" height="468" loading="lazy"></a>
-      <p>Designer perfume and headphones, delivered to your door or ready for pickup.</p>
+      <p>Designer perfume and headphones, delivered to your door.</p>
     </div>
     <nav class="foot-col" aria-label="Shop">
       <h4>Shop</h4>
@@ -66,7 +66,7 @@
     <h3 id="share-title">Share this shop</h3>
     <p>Copy the link and paste it anywhere. It shows this preview.</p>
     <div class="share-card">
-      <img src="images/share.jpg" alt="" width="1200" height="630">
+      <img src="images/share.jpg?v=2" alt="" width="1200" height="630">
       <div><small>${esc(new URL(shareUrl).host)}</small><b>Divine Essentials | Designer perfume &amp; headphones, priced to move</b></div>
     </div>
     <div class="share-copy">
