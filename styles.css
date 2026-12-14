@@ -343,33 +343,34 @@ input[type=radio]{accent-color:var(--rouge)}
 .co-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:start}
 .co-grid[hidden]{display:none}
 .co-form{display:flex;flex-direction:column;gap:24px}
+.co-wrap{display:contents}
+.co-main,.co-side{display:flex;flex-direction:column;gap:24px;min-width:0}
 .co-sec{padding:28px;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
 .co-sec h2{display:flex;align-items:center;gap:12px;font-size:28px}
 .co-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:600 13px/1 var(--sans)}
 .co-hint{font-size:14px;color:var(--rouge);margin-top:-4px}
-.co-address{display:grid;gap:16px}
+.co-address{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .co-address[hidden]{display:none}
-.co-row{display:grid;gap:16px}
-.co-row.two{grid-template-columns:1fr 1fr}
-.co-row.three{grid-template-columns:1.4fr 1fr 1fr}
+.co-row{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.co-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.co-row.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
 .co-form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--ink-2)}
 .co-form .opt{font-weight:400;color:var(--ink-3)}
-.co-form input:not([type=checkbox]),.co-form textarea{font:inherit;font-size:16px;color:var(--ink);height:48px;padding:0 14px;border:1px solid rgba(21,17,19,.16);border-radius:var(--r-sm);background:#fff;transition:border-color .16s var(--ease)}
+.co-form input:not([type=checkbox]),.co-form textarea{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);height:48px;padding:0 14px;border:1px solid rgba(21,17,19,.16);border-radius:var(--r-sm);background:#fff;transition:border-color .16s var(--ease)}
+.co-form ::placeholder{color:var(--ink-3);opacity:1}
 .co-form textarea{height:auto;padding:12px 14px;resize:vertical}
 .co-form input:focus,.co-form textarea:focus{outline:none;border-color:var(--ink)}
 .co-form.tried input:invalid,.co-form.tried textarea:invalid{border-color:var(--rouge)}
-.co-pay{padding:20px;border-radius:var(--r);border:1px dashed rgba(21,17,19,.24);background:var(--bg)}
-.co-pay-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.co-pay-head b{font-weight:600;font-size:16px}
-.co-pay-head span{font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--raised);color:var(--ink-2)}
-.co-pay p{font-size:14px;color:var(--ink-2)}
+.co-pay-buttons{margin-top:20px;min-height:160px;position:relative;z-index:0}
+#pp-apple{margin-bottom:12px}
+apple-pay-button{display:block;--apple-pay-button-width:100%;--apple-pay-button-height:48px;--apple-pay-button-border-radius:4px;--apple-pay-button-padding:0;--apple-pay-button-box-sizing:border-box}
 .co-policy{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--ink-2)}
 .co-form .co-check{flex-direction:row;align-items:flex-start;gap:10px;font-size:15px;color:var(--ink);margin-top:8px}
 .co-check input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--ink)}
 .co-error{padding:12px 16px;border-radius:var(--r-sm);background:#fbe0e7;color:var(--rouge-2);font-size:14px;font-weight:500}
 .co-submit{height:56px;font-size:16px}
 .co-submit:disabled{opacity:.6;cursor:wait}
-.co-sum{position:sticky;top:108px;padding:28px;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line)}
+.co-sum{padding:28px;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line)}
 .co-sum h2{font-size:28px;margin-bottom:8px}
 .co-line{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
 .co-thumb{width:72px;height:72px;border-radius:var(--r-sm);background:#fbe5eb;display:grid;place-items:center;overflow:hidden}
@@ -387,13 +388,15 @@ input[type=radio]{accent-color:var(--rouge)}
 .co-done-actions{display:flex;flex-wrap:wrap;gap:12px}
 @media (max-width:900px){
   .co-grid{grid-template-columns:1fr;gap:24px}
-  .co-sum{position:static;order:-1}
+  .co-side{display:contents}
+  .co-sum{order:-1}
+  .co-side>:not(.co-sum){order:1}
 }
 @media (max-width:560px){
   .co{padding:24px 0 64px}
   .co-title{margin-bottom:20px}
   .co-sec,.co-sum{padding:20px}
-  .co-row.two,.co-row.three{grid-template-columns:1fr}
+  .co-row.two,.co-row.three{grid-template-columns:minmax(0,1fr)}
   .co-back span{display:none}
 }
 

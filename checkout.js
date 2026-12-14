@@ -1,6 +1,6 @@
 // Divine Essentials checkout page. Reads the bag the shop saved in localStorage,
 // saves the order to Supabase (prices and stock are checked again in the database),
-// and leaves a slot (#paypal-buttons) for PayPal once it is switched on.
+// and takes payment with PayPal, card or Apple Pay through the "paypal" edge function.
 const { name: SHOP_NAME, currency: CUR } = window.SHOP;
 const P = window.PRODUCTS.map((p, i) => ({ id: 'p' + i, type: 'bottle', name: 'Any scent', ...p }));
 const byId = Object.fromEntries(P.map(p => [p.id, p]));
@@ -13,6 +13,8 @@ const named = p => p.type === 'set' || !!p.img;
 const lineName = l => { const p = byId[l.id]; return named(p) ? `${p.brand} ${p.name}` : `${p.brand} – ${l.scent}`; };
 const DB = window.DB || { on: false };
 const BAG_KEY = 'kc-bag-v2';
+// Pay online once config.js has a PayPal client ID and the shop runs from Supabase
+const PAY = { on: !!(window.PAYPAL?.clientId && DB.on && P.some(p => p.dbId)) };
 
 let cart = {}, orderId = null;
 try { cart = JSON.parse(localStorage.getItem(BAG_KEY) || '{}'); } catch {}
@@ -58,17 +60,28 @@ const form = $('#co-form');
 
 const showError = msg => { const el = $('.co-error'); el.textContent = msg; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 
+// The checkout form must be filled in and the policy ticked before any payment starts
+function formReady() {
+  showError('');
+  if (!Object.keys(cart).length) { render(); return false; }
+  if (form.checkValidity()) return true;
+  form.classList.add('tried');
+  const bad = form.querySelector(':invalid'); bad?.focus();
+  showError(bad?.type === 'checkbox' ? 'Please agree to the delivery and refund policy' : 'Please fill in the highlighted fields');
+  return false;
+}
+const details = () => {
+  const d = Object.fromEntries(new FormData(form));
+  d.address = [d.street, d.unit, `${d.city}, ${d.state} ${d.zip}`].filter(Boolean).join(', ');
+  return d;
+};
+const bagItems = () => Object.values(cart).map(l => ({ product_id: byId[l.id].dbId, qty: l.q, scent: l.scent || '' }));
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  showError('');
-  if (!Object.keys(cart).length) return render();
-  if (!form.checkValidity()) {
-    form.classList.add('tried');
-    const bad = form.querySelector(':invalid'); bad?.focus();
-    return showError(bad?.type === 'checkbox' ? 'Please agree to the delivery and refund policy' : 'Please fill in the highlighted fields');
-  }
-  const d = Object.fromEntries(new FormData(form));
-  const address = [d.street, d.unit, `${d.city}, ${d.state} ${d.zip}`].filter(Boolean).join(', ');
+  if (PAY.on) return; // the PayPal / card / Apple Pay buttons take the order instead
+  if (!formReady()) return;
+  const d = details(), address = d.address;
   const lines = Object.values(cart);
   const btn = $('.co-submit'); btn.disabled = true; btn.textContent = 'Placing order…';
 
@@ -92,6 +105,11 @@ form.addEventListener('submit', async e => {
     }
   }
 
+  finishOrder(d, lines, ref);
+});
+
+// Show the receipt for a placed order (ref is null when it couldn't be sent)
+function finishOrder(d, lines, ref) {
   const when = new Date();
   R = {
     ref: ref && ref !== 'SENT' ? ref : null, sent: !!ref, date: when.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
@@ -109,7 +127,7 @@ form.addEventListener('submit', async e => {
   showReceipt();
   window.scrollTo({ top: 0 });
   if (ref) { cart = {}; save(); }
-});
+}
 
 /* ---------- receipt: on screen, and as a PDF download ---------- */
 let R = null;
@@ -221,4 +239,95 @@ $('.co-done').addEventListener('click', async e => {
   }
 });
 
+
+/* ---------- payments: PayPal, card and Apple Pay ----------
+   The "paypal" edge function prices the bag from the database, takes the money and saves the order. */
+async function payApi(action, body) {
+  const cfg = window.SUPABASE;
+  let r;
+  try {
+    r = await fetch(cfg.url.replace(/\/+$/, '') + '/functions/v1/paypal', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey },
+      body: JSON.stringify({ action, ...body }),
+    });
+  } catch { throw new Error("Couldn't reach the shop. Check your connection and try again."); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 402 && j.declined) return j;
+  if (!r.ok) throw new Error(j.error || 'Payment could not be completed. Please try again.');
+  return j;
+}
+
+// Take the money for an approved PayPal order and save the order
+async function capturePay(orderID) {
+  const d = details(), lines = Object.values(cart);
+  const res = await payApi('capture', { orderID, items: bagItems(),
+    customer: { name: d.name, phone: d.phone, email: d.email, address: d.address, note: d.note, agreed: !!d.agreed } });
+  return { res, done: () => finishOrder(d, lines, String(res.order).slice(0, 8).toUpperCase()) };
+}
+
+function setupPayments() {
+  if (!PAY.on) return;
+  $('.co-submit').hidden = true;
+  $('#pay-buttons').hidden = false;
+  let failMsg = null;
+  const fail = err => { console.error(err); render(); showError(failMsg || err?.message || 'Payment could not be completed. Please try again.'); failMsg = null; };
+  const sdk = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(window.PAYPAL.clientId)}&currency=USD&intent=capture&components=buttons,applepay`;
+  loadScript(sdk).then(() => {
+    paypal.Buttons({
+      style: { layout: 'vertical', shape: 'rect', color: 'gold', label: 'pay', height: 48 },
+      onClick: (data, actions) => formReady() ? actions.resolve() : actions.reject(),
+      createOrder: () => payApi('create', { items: bagItems() }).then(r => r.id).catch(e => { failMsg = e.message; throw e; }),
+      onApprove: async (data, actions) => {
+        toast('Finishing your payment…');
+        try {
+          const { res, done } = await capturePay(data.orderID);
+          if (res.declined) return actions.restart(); // card declined: PayPal lets them pick another way to pay
+          done();
+        } catch (e) { fail(e); }
+      },
+      onError: fail,
+    }).render('#pp-buttons');
+    setupApplePay().catch(err => console.warn('Apple Pay not available', err));
+  }).catch(() => showError("The payment buttons couldn't load. Check your connection and refresh the page."));
+}
+
+// Apple Pay shows only in Safari on a device with a card in Apple Wallet, on a domain registered in PayPal
+async function setupApplePay() {
+  if (!window.ApplePaySession?.canMakePayments?.() || !window.paypal?.Applepay) return;
+  const ap = paypal.Applepay();
+  const cfg = await ap.config();
+  if (!cfg.isEligible) return;
+  await loadScript('https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js');
+  const slot = $('#pp-apple');
+  slot.innerHTML = '<apple-pay-button buttonstyle="black" type="buy" locale="en-US"></apple-pay-button>';
+  slot.hidden = false;
+  slot.firstElementChild.addEventListener('click', () => {
+    if (!formReady()) return;
+    const session = new ApplePaySession(4, {
+      countryCode: cfg.countryCode, merchantCapabilities: cfg.merchantCapabilities, supportedNetworks: cfg.supportedNetworks,
+      currencyCode: 'USD', requiredBillingContactFields: ['postalAddress'],
+      lineItems: [{ label: 'Items', amount: subtotal().toFixed(2) }, { label: 'Delivery fee (8%)', amount: fee().toFixed(2) }],
+      total: { label: 'Divine Essentials', type: 'final', amount: total().toFixed(2) },
+    });
+    session.onvalidatemerchant = e => ap.validateMerchant({ validationUrl: e.validationURL })
+      .then(v => session.completeMerchantValidation(v.merchantSession))
+      .catch(err => { console.error(err); session.abort(); showError("Apple Pay isn't available right now. Please use another way to pay."); });
+    session.onpaymentauthorized = async e => {
+      try {
+        const { id } = await payApi('create', { items: bagItems() });
+        await ap.confirmOrder({ orderId: id, token: e.payment.token, billingContact: e.payment.billingContact });
+        const { res, done } = await capturePay(id);
+        if (res.declined) throw new Error('Your card was declined. Please try another card or way to pay.');
+        session.completePayment(ApplePaySession.STATUS_SUCCESS);
+        done();
+      } catch (err) {
+        session.completePayment(ApplePaySession.STATUS_FAILURE);
+        console.error(err); render(); showError(err?.message || 'Apple Pay could not be completed. Please try again.');
+      }
+    };
+    session.begin();
+  });
+}
+
 render();
+setupPayments();

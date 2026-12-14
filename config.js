@@ -7,5 +7,6 @@ window.SUPABASE = {
   anonKey: 'sb_publishable_COAIXHwgJ6l0nqVYXwLwPQ_7ox95dnc', // e.g. 'eyJhbGciOi...' or 'sb_publishable_...'
 };
 
-// PayPal (later). Paste the PayPal REST app's Client ID here; the Secret never goes in this file.
-window.PAYPAL = { clientId: '' };
+// PayPal REST app Client ID (public). The Secret never goes in this file: it lives in Supabase > Edge Functions > Secrets.
+// Sandbox ID for testing; swap in the Live ID (and set PAYPAL_ENV=live in Supabase) to take real payments.
+window.PAYPAL = { clientId: 'BAAfVsYkSUqXL_1fueKT1sxmPrB7xgkKAAfGYboZPE86XMhDZ1pa2jM7tPL6jQVB9VeNYcrxNX0wH5aI_o' };

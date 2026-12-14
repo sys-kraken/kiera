@@ -466,6 +466,11 @@
     // },
   },
 
+  // The shop calls this with its publishable key (not a user sign-in), so no JWT check
+  "functions": {
+    "paypal": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
