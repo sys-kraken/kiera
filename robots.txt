@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /checkout.html
+
+Sitemap: https://divine-essentials.vercel.app/sitemap.xml

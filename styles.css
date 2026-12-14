@@ -123,6 +123,18 @@ details p{color:var(--ink-2);margin-top:12px;max-width:60ch}
 .reach-ic.instagram{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
 .reach-ic.facebook{background:#1877f2}
 .reach-ic.text{background:#34c759}
+.reach-ic.xcom{background:#000}
+.reach-ic.whatsapp{background:#25d366}
+.share-list{grid-template-columns:1fr 1fr}
+.share-list b{white-space:nowrap}
+.share-list button{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:14px;text-align:left;transition:background .16s var(--ease)}
+.share-list button:hover{background:var(--raised)}
+.share-list button b{display:block;font-weight:600;font-size:15px}
+.share-list button small{display:block;font-size:13px;color:var(--ink-3);overflow-wrap:anywhere}
+.foot-bottom{align-items:center}
+.share-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#ead6dd;font-size:14px;transition:background .16s var(--ease),color .16s var(--ease)}
+.share-btn:hover{background:var(--pink);border-color:var(--pink);color:var(--ink)}
+.share-btn svg{width:16px;height:16px}
 
 /* product dialog */
 .pd{margin:auto;width:min(880px,100% - 32px);border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:0;display:none;grid-template-columns:1fr 1fr;overflow:hidden}
