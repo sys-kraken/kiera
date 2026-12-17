@@ -163,6 +163,7 @@ details p{color:var(--ink-2);margin-top:12px;max-width:60ch}
 /* product dialog */
 .pd{margin:auto;width:min(880px,100% - 32px);border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:0;display:none;grid-template-columns:1fr 1fr;overflow:hidden}
 .pd[open]{display:grid}
+.pd{max-height:calc(100dvh - 32px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .pd::backdrop{background:rgba(21,17,19,.5);backdrop-filter:blur(2px)}
 .pd .x{position:absolute;top:12px;right:12px;z-index:2}
 .x{width:40px;height:40px;border-radius:999px;display:grid;place-items:center}
@@ -302,9 +303,13 @@ input[type=radio]{accent-color:var(--rouge)}
   .card-foot .price{font-size:24px}
   .add{width:100%}
   .pd{grid-template-columns:1fr}
-  .pd-art{min-height:260px}
-  .pd-body{padding:24px}
-  .pd-name{font-size:36px}
+  .pd-art{min-height:200px}
+  .pd-body{padding:20px 24px 24px}
+  .pd-name{font-size:30px}
+  .pd-facts{margin-top:16px}
+  .pd-facts div{padding:10px 0}
+  .pd-buy{padding-top:20px}
+  .pd-price{font-size:36px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
@@ -322,7 +327,7 @@ input[type=radio]{accent-color:var(--rouge)}
 .pd-thumbs button{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.7);border:2px solid transparent;display:grid;place-items:center;overflow:hidden;transition:border-color .15s}
 .pd-thumbs button[aria-current]{border-color:var(--ink)}
 .pd-thumbs img{width:84%;height:84%;object-fit:contain;mix-blend-mode:multiply}
-@media (max-width:760px){.pd-slide{min-height:300px}.pd-slide .photo{max-height:240px}.pd-thumbs button{width:38px;height:38px}}
+@media (max-width:760px){.pd-slide{min-height:240px}.pd-slide .photo,.pd-art>.photo{max-height:180px}.pd-thumbs button{width:38px;height:38px}}
 .line .thumb>.photo{width:82%;max-height:90%}
 .shelf .photo{position:relative;z-index:1;flex:1 1 0;min-width:0;max-width:24%;margin:0 -2% -3%}
 .shelf .photo.big{max-width:32%;flex-grow:1.4}
