@@ -72,17 +72,29 @@ if (P.some(isGear)) shelf.push('hero-airpods');
 $('.shelf').innerHTML = shelf
   .map((img, i) => { const p = P.find(x => x.img === img); return `<img class="photo${i === 2 ? ' big' : ''}${img === 'hero-airpods' ? ' gear' : ''}" src="images/${img}.jpg?v=2" alt="${img === 'hero-airpods' ? 'AirPods Max headphones' : esc(p ? label(p) : '')}">`; }).join('');
 const bottles = P.filter(p => p.type === 'bottle'), sets = P.filter(isSet), gear = P.filter(isGear);
-// Headphones filter only when there are headphones in the shop
-if (gear.length) $('#p-gear').textContent = money(Math.min(...gear.map(p => p.price)));
-else { document.querySelectorAll('[data-f="headphones"], [data-filter="headphones"]').forEach(el => el.remove()); $('#p-gear').parentElement.remove(); }
+// Headphones and sets filters only when there are some in the shop
+if (!gear.length) document.querySelectorAll('[data-f="headphones"], [data-filter="headphones"]').forEach(el => el.remove());
+if (!sets.length) document.querySelectorAll('[data-filter="set"], [data-f="set"]').forEach(el => el.remove());
 const mode = arr => { const c = {}; arr.forEach(p => c[p.price] = (c[p.price] || 0) + 1); return +Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; };
-if (bottles.length) $('#p-bottle').textContent = money(mode(bottles));
-if (sets.length) $('#p-set').textContent = money(mode(sets));
-else { // no sets listed right now: hide every link, filter and price that points to them
-  document.querySelectorAll('[data-filter="set"], [data-f="set"]').forEach(el => el.remove());
-  $('#p-set').parentElement.remove();
-}
-$('#p-count').textContent = new Set(P.map(p => p.brand)).size;
+
+// Bundle deal in the hero: the normal price, then the 5+ and 10+ item prices for each kind of item
+const DEALS = window.DEALS || { tiers: [], unit: p => p.price, at: p => p.price, nudge: () => '' };
+(() => {
+  const el = $('#deal'), up = [...DEALS.tiers].reverse();
+  const kinds = [['bottle', 'Full bottles', bottles], ['set', 'Gift sets', sets], ['headphones', 'AirPods Max', gear]]
+    .filter(([, , arr]) => arr.length).map(([type, name, arr]) => ({ type, name, price: mode(arr) }));
+  if (!up.length || !kinds.length) return el.remove();
+  const b = kinds.find(k => k.type === 'bottle') || kinds[0];
+  const [t1, t2] = up;
+  el.innerHTML = `
+    <p class="deal-tag">Bundle deal</p>
+    <p class="deal-head">Get ${t1.min} items, pay <b>${money(DEALS.at(b, t1))}</b> ${b.type === 'bottle' ? 'a bottle' : 'each'}.${t2 ? ` Get ${t2.min}, pay <b>${money(DEALS.at(b, t2))}</b>.` : ''}</p>
+    <table class="deal-table">
+      <thead><tr><th scope="col"><span class="sr">Item</span></th><th scope="col">1–${t1.min - 1} items</th>${up.map(t => `<th scope="col">${t.min}+ items</th>`).join('')}</tr></thead>
+      <tbody>${kinds.map(k => `<tr><th scope="row">${k.name}</th><td class="num">${money(k.price)}</td>${up.map(t => `<td class="num">${money(DEALS.at(k, t))}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table>
+    <p class="deal-note">Mix and match anything. The price drops on every item in your bag.</p>`;
+})();
 
 /* ---------- catalog ---------- */
 const state = { f: 'all', q: '', sort: 'featured' };
@@ -96,6 +108,14 @@ function visible() {
   return list;
 }
 const inBag = id => Object.values(cart).some(l => l.id === id);
+// Bundle deal reminder: "$55 with 5+ items · $45 with 10+". Product prices stay the normal price;
+// the lower price is applied in the bag and at checkout.
+const bulkHint = p => [...DEALS.tiers].reverse().filter(t => DEALS.at(p, t) < p.price)
+  .map((t, i) => `${money(DEALS.at(p, t))} with ${t.min}+${i ? '' : ' items'}`).join(' · ');
+const dealLine = (p, n) => {
+  const h = bulkHint(p); if (!h) return '';
+  return `${h}, any mix. Applied in your bag.`;
+};
 function renderGrid() {
   const list = visible();
   $('#grid').innerHTML = list.map(p => `
@@ -106,6 +126,7 @@ function renderGrid() {
         <h3 data-open>${esc(isSet(p) || isNamed(p) ? p.name : p.brand)}</h3>
         <span class="meta">${[p.size, kindOf(p)].filter((x, i, a) => x && a.indexOf(x) === i).map(esc).join(' · ')}</span>
         ${stockTag(p)}
+        ${bulkHint(p) ? `<span class="bulk">${bulkHint(p)}</span>` : ''}
         <div class="card-foot"><span class="price num">${money(p.price)}</span>${soldOut(p) ? '<button class="add" disabled>Sold out</button>' : `<button class="add${inBag(p.id) ? ' in' : ''}" data-open>${inBag(p.id) ? 'Add another' : 'Add to bag'}</button>`}</div>
       </div>
     </article>`).join('');
@@ -139,8 +160,9 @@ function openProduct(id) {
     : art(p);
   $('.pd-brand', pd).textContent = isSet(p) || isNamed(p) ? p.brand : 'Full bottle';
   $('.pd-name', pd).textContent = isSet(p) || isNamed(p) ? p.name : p.brand;
-  const facts = [['Size', p.size], ...(p.stock != null ? [['Availability', stockNote(p)]] : [])];
-  $('.pd-facts', pd).innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const hint = dealLine(p, count());
+  const facts = [['Size', p.size], ...(p.stock != null ? [['Availability', stockNote(p)]] : []), ...(hint ? [['Bundle deal', hint]] : [])];
+  $('.pd-facts', pd).innerHTML = facts.map(([k, v]) => `<div${k === 'Bundle deal' ? ' class="pd-bulk"' : ''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   const f = $('.pd-scent', pd), inp = $('input', f);
   $('.pd-scent-label', pd).textContent = isSet(p) ? 'Any scent preferences? (optional)' : `Which ${p.brand} scent?`;
   inp.placeholder = isSet(p) ? 'e.g. something fresh' : 'Type the perfume name';
@@ -174,7 +196,9 @@ try { cart = JSON.parse(localStorage.getItem('kc-bag-v2') || '{}'); } catch {}
 for (const k in cart) if (!byId[cart[k]?.id] || soldOut(byId[cart[k].id])) delete cart[k];
 const save = () => { try { localStorage.setItem('kc-bag-v2', JSON.stringify(cart)); } catch {} };
 const count = () => Object.values(cart).reduce((a, l) => a + l.q, 0);
-const total = () => Object.values(cart).reduce((a, l) => a + byId[l.id].price * l.q, 0);
+const unitNow = id => DEALS.unit(byId[id], count());
+const total = () => Object.values(cart).reduce((a, l) => a + unitNow(l.id) * l.q, 0);
+const listTotal = () => Object.values(cart).reduce((a, l) => a + byId[l.id].price * l.q, 0);
 const qtyOf = id => Object.values(cart).filter(l => l.id === id).reduce((a, l) => a + l.q, 0);
 function add(id, scent = '') {
   if (!inStock(id, qtyOf(id) + 1)) return toast(soldOut(byId[id]) ? 'Sold out' : `Only ${byId[id].stock} left`);
@@ -190,13 +214,14 @@ function refresh() {
   $('.cart-btn .count').textContent = n;
   $('.cart-btn').classList.toggle('has', n > 0);
   $('.total b').textContent = money(total());
+  $('.nudge').innerHTML = DEALS.nudge(n, listTotal() - total(), money);
   const keys = Object.keys(cart);
   $('.bag-list').innerHTML = keys.length ? keys.map(k => { const l = cart[k], p = byId[l.id]; return `
     <div class="line" data-key="${esc(k)}">
       <div class="thumb" style="background:${p.img ? BLUSH : tint(toneOf(p), 30)}">${p.img ? art(p) : `<span>${esc(initials(p.brand))}</span>`}</div>
       <div><small>${esc(p.brand)}</small><b>${esc(isSet(p) || isNamed(p) ? p.name : l.scent)}</b><small>${esc(p.size)}${isSet(p) && l.scent ? ' · Preference: ' + esc(l.scent) : ''}</small>
         <div class="qty"><button data-q="-1" aria-label="One less">−</button><span class="num">${l.q}</span><button data-q="1" aria-label="One more">+</button></div></div>
-      <span class="lp num">${money(p.price * l.q)}</span>
+      <span class="lp num">${unitNow(l.id) < p.price ? `<s class="was">${money(p.price * l.q)}</s>` : ''}${money(unitNow(l.id) * l.q)}</span>
     </div>`; }).join('') : '<p class="bag-empty">Your bag is empty</p>';
   $('.go').disabled = !keys.length;
   $('.go').style.opacity = keys.length ? 1 : .5;

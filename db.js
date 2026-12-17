@@ -42,7 +42,14 @@
   Promise.allSettled([
     DB.select('products?select=*&active=eq.true&order=sort.asc,id.asc'),
     DB.select('reviews?select=name,rating,bought,body,created_at&approved=eq.true&order=created_at.desc&limit=50'),
-  ]).then(([prod, rev]) => {
+    DB.select('price_tiers?select=min_qty,type,price'),
+  ]).then(([prod, rev, tiers]) => {
+    // Bundle prices from the database (the ones that are charged), highest tier first
+    if (tiers.status === 'fulfilled' && window.DEALS) {
+      const by = {};
+      tiers.value.forEach(t => { (by[t.min_qty] ??= { min: t.min_qty })[t.type] = +t.price; });
+      window.DEALS.tiers = Object.values(by).sort((a, b) => b.min - a.min);
+    }
     if (prod.status === 'fulfilled' && prod.value.length) {
       window.PRODUCTS = prod.value.map(({ active, sort, created_at, ...p }) => ({ ...p, id: 'db' + p.id, dbId: p.id, price: +p.price, img: p.img || undefined, images: (p.images || []).filter(Boolean) }));
     } else if (prod.status === 'rejected') console.warn('Supabase products unavailable, using products.js', prod.reason);

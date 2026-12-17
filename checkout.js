@@ -20,7 +20,13 @@ let cart = {}, orderId = null;
 try { cart = JSON.parse(localStorage.getItem(BAG_KEY) || '{}'); } catch {}
 for (const k in cart) if (!byId[cart[k]?.id] || byId[cart[k].id].stock === 0) delete cart[k];
 const save = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(cart)); } catch {} };
-const subtotal = () => Object.values(cart).reduce((a, l) => a + byId[l.id].price * l.q, 0);
+// Bundle prices: every item is priced for the bag's total number of items (deals.js; the database charges the same)
+const DEALS = window.DEALS || { tiers: [], unit: p => p.price, nudge: () => '' };
+const itemCount = () => Object.values(cart).reduce((a, l) => a + l.q, 0);
+const unitOf = id => DEALS.unit(byId[id], itemCount());
+const subtotal = () => Object.values(cart).reduce((a, l) => a + unitOf(l.id) * l.q, 0);
+const listSubtotal = () => Object.values(cart).reduce((a, l) => a + byId[l.id].price * l.q, 0);
+const saved = () => listSubtotal() - subtotal();
 const fee = () => Math.round(subtotal() * FEE_RATE * 100) / 100;
 const total = () => subtotal() + fee();
 const qtyOf = id => Object.values(cart).filter(l => l.id === id).reduce((a, l) => a + l.q, 0);
@@ -40,9 +46,10 @@ function render() {
         <small>${esc(p.size)}${p.stock != null && p.stock <= 2 ? ` · Only ${p.stock} left` : ''}</small>
         <div class="qty"><button type="button" data-q="-1" aria-label="One less">−</button><span class="num">${l.q}</span><button type="button" data-q="1" aria-label="One more">+</button></div>
       </div>
-      <span class="co-lp num">${money(p.price * l.q)}</span>
+      <span class="co-lp num">${unitOf(l.id) < p.price ? `<s class="was">${money(p.price * l.q)}</s>` : ''}${money(unitOf(l.id) * l.q)}</span>
     </div>`; }).join('');
   $('#co-sub').textContent = money(subtotal());
+  $('.co-nudge').innerHTML = DEALS.nudge(itemCount(), saved(), money);
   $('#co-fee').textContent = money(fee());
   $('#co-total').textContent = money(total());
   $('.co-submit').textContent = `Place order · ${money(total())}`;
@@ -116,12 +123,12 @@ function finishOrder(d, lines, ref) {
     name: d.name.trim(), email: d.email.trim(), phone: d.phone.trim(),
     address: [d.street, d.unit].filter(Boolean).join(', '),
     cityLine: `${d.city}, ${d.state} ${d.zip}`, note: d.note?.trim() || '',
-    subtotal: subtotal(), fee: fee(), total: total(),
-    lines: lines.map(l => { const p = byId[l.id]; return { brand: p.brand, name: named(p) ? p.name : l.scent, size: p.size, set: p.type === 'set', img: p.img, qty: l.q, price: p.price }; }),
+    subtotal: subtotal(), saved: saved(), fee: fee(), total: total(),
+    lines: lines.map(l => { const p = byId[l.id]; return { brand: p.brand, name: named(p) ? p.name : l.scent, size: p.size, set: p.type === 'set', img: p.img, qty: l.q, price: unitOf(l.id) }; }),
   };
   R.text = [`Order for ${SHOP_NAME}`, R.ref ? `Order #${R.ref}` : null, R.date, '',
     ...R.lines.map(l => `${l.qty} × ${l.brand} ${l.name} (${l.size}) ${money(l.price * l.qty)}`), '',
-    `Subtotal: ${money(R.subtotal)}`, `Delivery fee (8%): ${money(R.fee)}`, `Total: ${money(R.total)}`, '',
+    `Subtotal: ${money(R.subtotal)}`, R.saved > 0 ? `Bundle savings: ${money(R.saved)} (included)` : null, `Delivery fee (8%): ${money(R.fee)}`, `Total: ${money(R.total)}`, '',
     `Name: ${R.name}`, `Email: ${R.email}`, `Phone: ${R.phone}`,
     `Deliver to: ${R.address}, ${R.cityLine}`, R.note ? `Note: ${R.note}` : null].filter(x => x != null).join('\n');
   showReceipt();
@@ -145,6 +152,8 @@ function showReceipt() {
     <td><div class="rc-item">${l.img ? `<span class="rc-thumb"><img src="${esc(imgSrc(l.img))}" alt=""></span>` : ''}<div><small>${esc(l.brand)}</small><b>${esc(l.name)}</b><small>${esc(l.size)}${l.set && l.size !== 'Gift set' ? ' · Gift set' : ''}</small></div></div></td>
     <td class="r num">${l.qty}</td><td class="r num">${money(l.price)}</td><td class="r num">${money(l.price * l.qty)}</td></tr>`).join('');
   $('#rc-sub').textContent = money(R.subtotal);
+  $('#rc-saved').hidden = !(R.saved > 0);
+  $('#rc-saved').textContent = `You saved ${money(R.saved)} with bundle prices`;
   $('#rc-fee').textContent = money(R.fee);
   $('#rc-total').textContent = money(R.total);
   $('#rc-note').hidden = !R.note; $('#rc-note').innerHTML = R.note ? `<b>Your note.</b> ${esc(R.note)}` : '';
@@ -204,6 +213,7 @@ async function downloadPDF() {
 
   // totals
   y += 22; doc.setFontSize(11); color(MUTED); doc.text('Subtotal', cPrice - 40, y); color(INK); doc.text(money(R.subtotal), R_ - 10, y, { align: 'right' });
+  if (R.saved > 0) { y += 18; color(ROSE); doc.text(`You saved ${money(R.saved)} with bundle prices`, R_ - 10, y, { align: 'right' }); }
   y += 18; color(MUTED); doc.text('Delivery fee (8%)', cPrice - 40, y); color(INK); doc.text(money(R.fee), R_ - 10, y, { align: 'right' });
   y += 12; doc.setDrawColor(...INK); doc.setLineWidth(.8); doc.line(cPrice - 40, y, R_, y);
   y += 22; doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text('Total paid', cPrice - 40, y); doc.text(money(R.total), R_ - 10, y, { align: 'right' });

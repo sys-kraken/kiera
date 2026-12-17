@@ -25,7 +25,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=30">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#fae9ed">
@@ -60,12 +60,8 @@
         <h1>Designer perfume &amp; headphones, <i>priced to move</i></h1>
         <p class="lead">Baccarat Rouge 540, Bleu de Chanel, Delina Exclusif, Louis Vuitton, Bond No. 9 and more, plus AirPods Max headphones. Everything shows what's in stock right now.</p>
         <div class="cta"><a href="#shop" class="btn btn-main">Shop the collection</a><a href="#shop" class="btn btn-quiet" data-filter="headphones">Shop headphones</a></div>
-        <dl class="prices">
-          <div><dt>Full bottles</dt><dd class="num" id="p-bottle">$75</dd></div>
-          <div><dt>Sets</dt><dd class="num" id="p-set">$125</dd></div>
-          <div><dt>Headphones</dt><dd class="num" id="p-gear">$200</dd></div>
-          <div><dt>Brands</dt><dd class="num" id="p-count">0</dd></div>
-        </dl>
+        <!-- Bundle deal: filled in by app.js from deals.js / the price_tiers table -->
+        <div class="deal" id="deal"></div>
       </div>
       <div class="shelf" aria-hidden="true"></div>
     </div>
@@ -166,6 +162,7 @@
       <div>
         <details open><summary>Where do these come from</summary><p>They're from my personal collection. I bought more than I could ever wear, so I'm letting them go at a fraction of the store price.</p></details>
         <details><summary>Is everything new</summary><p>Yes, everything is new. Ask about any item and I'll send photos.</p></details>
+        <details><summary>Do you have bundle deals</summary><p>Yes. Get 5 or more items (any mix) and every full bottle is $55, sets are $115 and AirPods Max are $180. Get 10 or more and bottles are $45, sets $95 and AirPods Max $170. The lower price shows in your bag and at checkout.</p></details>
         <details><summary>How do I get my order</summary><p>Delivery only, in 3–7 business days. Add your address at checkout, and an 8% delivery fee is added to your total.</p></details>
         <details><summary>What if something is out of stock</summary><p>I'll contact you to let you know. We can switch it for something else, or I'll refund you for it.</p></details>
         <details><summary>What if my order arrives damaged or gets lost</summary><p>Report it within 24 hours of the time tracking shows it delivered, using the <a class="text-link" href="report.html">report form</a>. If nothing is reported within those 24 hours, there's no refund.</p></details>
@@ -200,6 +197,7 @@
   </div>
   <div class="bag-list"></div>
   <div class="bag-foot">
+    <div class="nudge" aria-live="polite"></div>
     <div class="total"><span>Total</span><b class="num">$0</b></div>
     <button class="btn btn-main go">Checkout</button>
   </div>
@@ -207,10 +205,11 @@
 <div class="scrim" hidden></div>
 <div class="toast" role="status" aria-live="polite"></div>
 
-<script src="products.js?v=26"></script>
+<script src="products.js?v=30"></script>
+<script src="deals.js?v=30"></script>
 <script src="reviews.js"></script>
-<script src="config.js?v=26"></script>
-<script src="footer.js?v=26"></script>
-<script src="db.js?v=26"></script>
+<script src="config.js?v=30"></script>
+<script src="footer.js?v=30"></script>
+<script src="db.js?v=30"></script>
 </body>
 </html>

@@ -49,9 +49,32 @@ h2{font-size:clamp(36px,4vw,52px)}
 .hero h1{font-size:clamp(52px,6.4vw,96px)}
 .lead{font-size:18px;color:var(--ink-2);max-width:46ch;margin-top:24px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.prices{display:flex;gap:40px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}
-.prices dt{font-size:13px;color:var(--ink-3)}
-.prices dd{font-family:var(--serif);font-size:40px;line-height:1.1}
+/* bundle deal (hero) */
+.deal{margin-top:40px;padding:22px 24px 18px;border-radius:var(--r-lg);background:var(--ink);color:#fbe3ea;max-width:540px}
+.deal-tag{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--rouge);color:#fff}
+.deal-head{margin:12px 0 14px;font-family:var(--serif);font-size:28px;line-height:1.15;color:#fff}
+.deal-head b{font-weight:400;color:var(--pink)}
+.deal-table{width:100%;border-collapse:collapse;font-size:14px}
+.deal-table th,.deal-table td{padding:8px 6px;text-align:right;border-top:1px solid rgba(251,227,234,.16)}
+.deal-table thead th{border-top:0;padding-top:0;font-weight:500;font-size:12px;color:rgba(251,227,234,.7)}
+.deal-table tbody th{text-align:left;font-weight:500;padding-left:0}
+.deal-table td:nth-child(2){color:rgba(251,227,234,.55)}
+.deal-table td:last-child{color:#fff;font-weight:600}
+.deal-note{margin-top:10px;font-size:13px;color:rgba(251,227,234,.75)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* bundle prices on cards, product dialog, bag and checkout */
+.was{color:var(--ink-3);font-size:.6em;margin-right:4px;text-decoration-thickness:1px}
+.bulk{display:block;margin-top:6px;font-size:12px;font-weight:600;color:var(--rouge)}
+.pd-bulk dd{color:var(--rouge);font-weight:500}
+.nudge{padding:12px 14px;border-radius:var(--r-sm);background:#fbe0e7;font-size:13px;line-height:1.45;color:var(--ink)}
+.nudge:empty{display:none}
+.nudge b{font-weight:600}
+.nudge-bar{height:6px;margin-top:10px;border-radius:99px;background:rgba(184,52,95,.18);overflow:hidden}
+.nudge-bar span{display:block;height:100%;border-radius:inherit;background:var(--rouge);transition:width .3s var(--ease)}
+.co-nudge{margin-top:16px}
+.co-saved{margin:-2px 0 2px;font-size:13px;font-weight:600;color:var(--rouge);text-align:right}
+.co-saved[hidden]{display:none}
+.nudge small{display:block;margin-top:6px;font-size:12px;color:var(--ink-2)}
 .shelf{position:relative;aspect-ratio:6/5;border-radius:24px;overflow:hidden;background:linear-gradient(#f8dfe6,#f1cbd6);display:flex;align-items:flex-end;justify-content:center;gap:1%;padding:0 4% calc(12% + 8px)}
 .shelf::after{content:'';position:absolute;left:4%;right:4%;bottom:12%;height:10px;border-radius:4px;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.35));box-shadow:0 14px 24px rgba(70,20,40,.12)}
 .shelf::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 50% at 70% 20%,rgba(255,255,255,.55),transparent 70%)}
@@ -266,8 +289,9 @@ input[type=radio]{accent-color:var(--rouge)}
 @media (max-width:700px){
   .wrap{width:calc(100% - 32px)}
   .hero{padding:40px 0 64px}
-  .prices{gap:24px}
-  .prices dd{font-size:32px}
+  .deal{padding:18px 16px 14px}
+  .deal-head{font-size:24px}
+  .deal-table{font-size:13px}
   .shop{padding:64px 0}
   .tools-right{width:100%}
   .search{flex:1}.search input{width:100%}

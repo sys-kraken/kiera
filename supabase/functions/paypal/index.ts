@@ -72,16 +72,28 @@ async function priceBag(raw: unknown) {
   }));
   const ids = [...new Set(items.map(i => i.product_id))];
   if (ids.some(id => !Number.isInteger(id))) throw new Say('Something in your bag is not available. Please refresh the page.');
-  const { data, error } = await db.from('products').select('id, brand, name, price, stock, active').in('id', ids);
-  if (error) throw error;
-  const byId = new Map(data.map(p => [p.id, p]));
+  const [prod, tiers] = await Promise.all([
+    db.from('products').select('id, brand, name, price, stock, active, type').in('id', ids),
+    db.from('price_tiers').select('min_qty, type, price'),
+  ]);
+  if (prod.error) throw prod.error;
+  if (tiers.error) throw tiers.error;
+  const byId = new Map(prod.data.map(p => [p.id, p]));
+  // Bundle price: every item is priced for the bag's total number of items (same rule as price_order)
+  const n = items.reduce((a, i) => a + i.qty, 0);
+  const unit = (p: any) => {
+    const t = tiers.data.filter(t => t.type === p.type && t.min_qty <= n).sort((a, b) => b.min_qty - a.min_qty)[0];
+    return Math.min(cents(p.price), t ? cents(t.price) : Infinity);
+  };
   const need = new Map<number, number>();
+  const unitOf = new Map<number, number>();
   let sub = 0;
   for (const i of items) {
     const p = byId.get(i.product_id);
     if (!p || !p.active) throw new Say('An item in your bag just sold out. Please remove it and try again.');
     need.set(p.id, (need.get(p.id) ?? 0) + i.qty);
-    sub += cents(p.price) * i.qty;
+    unitOf.set(p.id, unit(p));
+    sub += unit(p) * i.qty;
   }
   for (const [id, q] of need) {
     const p = byId.get(id)!;
@@ -89,7 +101,7 @@ async function priceBag(raw: unknown) {
   }
   // Same rounding as the database: round(sum * 0.08, 2), halves away from zero
   const fee = Math.round((sub * FEE_PERCENT) / 100);
-  return { items, byId, sub, fee, total: sub + fee };
+  return { items, byId, unitOf, sub, fee, total: sub + fee };
 }
 
 /* ---------- create: a PayPal order for exactly what the database says the bag costs ---------- */
@@ -105,7 +117,7 @@ async function create(body: any) {
         amount: { ...usd(bag.total), breakdown: { item_total: usd(bag.sub), shipping: usd(bag.fee) } },
         items: bag.items.map(i => {
           const p = bag.byId.get(i.product_id)!;
-          return { name: `${p.brand} ${p.name}`.slice(0, 127), quantity: String(i.qty), unit_amount: usd(cents(p.price)), category: 'PHYSICAL_GOODS' };
+          return { name: `${p.brand} ${p.name}`.slice(0, 127), quantity: String(i.qty), unit_amount: usd(bag.unitOf.get(p.id)!), category: 'PHYSICAL_GOODS' };
         }),
       }],
       // The address is taken on the checkout page, so PayPal doesn't ask for one
